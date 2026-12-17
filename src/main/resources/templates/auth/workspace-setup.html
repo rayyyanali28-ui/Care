@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Workspace Setup')}"></head>
+<body>
+<nav th:replace="~{fragments/public-nav :: publicNav}"></nav>
+
+<section class="py-5">
+    <div class="container" style="max-width: 880px;">
+        <div class="mb-4">
+            <h1 class="cw-heading h2 mb-1">Set up your CareWeave workspace</h1>
+            <p class="cw-muted mb-0">Signed in as <strong th:text="${currentUser.fullName}">User</strong> (<span th:text="${currentUser.role.displayName}">Role</span>).</p>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="row g-4">
+            <div class="col-md-6" th:if="${currentUser.role.name() != 'PATIENT'}">
+                <div class="cw-card h-100">
+                    <h2 class="h4 mb-2">Create New Family Workspace</h2>
+                    <p class="small cw-muted mb-3">Set up a dedicated workspace for a recovering loved one and invite relatives.</p>
+                    <form th:action="@{/workspace/create}" th:object="${createWorkspaceRequest}" method="post" class="d-grid gap-3">
+                        <div>
+                            <label class="form-label fw-semibold small">Family Workspace Name</label>
+                            <input type="text" th:field="*{familyName}" class="form-control" placeholder="e.g. Sharma Family Care" required/>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('familyName')}" th:errors="*{familyName}"></div>
+                        </div>
+                        <div>
+                            <label class="form-label fw-semibold small">Patient Full Name</label>
+                            <input type="text" th:field="*{patientName}" class="form-control" placeholder="e.g. Mohan Sharma" required/>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('patientName')}" th:errors="*{patientName}"></div>
+                        </div>
+                        <div>
+                            <label class="form-label fw-semibold small">Recovery Condition</label>
+                            <input type="text" th:field="*{primaryCondition}" class="form-control" placeholder="Post-discharge care"/>
+                        </div>
+                        <button type="submit" class="btn btn-cw-primary">Create Workspace</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="cw-card h-100">
+                    <h2 class="h4 mb-2">Join Existing Workspace</h2>
+                    <p class="small cw-muted mb-3">Enter the invitation code shared by your Family Admin.</p>
+                    <form th:action="@{/workspace/join}" th:object="${joinFamilyRequest}" method="post" class="d-grid gap-3">
+                        <div>
+                            <label class="form-label fw-semibold small">Invitation Code</label>
+                            <input type="text" th:field="*{inviteCode}" class="form-control text-uppercase" placeholder="CW-CARE-2026" required/>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('inviteCode')}" th:errors="*{inviteCode}"></div>
+                        </div>
+                        <div>
+                            <label class="form-label fw-semibold small">Relationship</label>
+                            <input type="text" th:field="*{relationshipLabel}" class="form-control" placeholder="e.g. Spouse, Son, Patient"/>
+                        </div>
+                        <button type="submit" class="btn btn-cw-secondary">Join Family Workspace</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

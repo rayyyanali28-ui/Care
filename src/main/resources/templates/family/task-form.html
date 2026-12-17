@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${isEdit} ? 'Edit Care Task' : 'Create Care Task')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell(${isEdit} ? 'Edit Care Task' : 'Create Care Task', ~{::section})}">
+<section>
+
+    <div class="mx-auto" style="max-width: 780px;">
+        <div class="mb-3">
+            <a th:href="@{/family/tasks}" class="small text-decoration-none cw-muted">&larr; Back to Care Tasks</a>
+        </div>
+
+        <div class="cw-card p-4">
+            <h2 class="cw-heading h4 mb-1" th:text="${isEdit} ? 'Update Care Task' : 'Schedule New Care Task'">Task</h2>
+            <p class="small cw-muted mb-4">Assign a responsible caregiver now, or leave unassigned so an available family member can claim it.</p>
+
+            <form th:action="${isEdit} ? @{/family/tasks/{id}/edit(id=${taskForm.id})} : @{/family/tasks/create}"
+                  th:object="${taskForm}" method="post" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Task Title</label>
+                    <input type="text" th:field="*{title}" class="form-control" placeholder="e.g. Afternoon Blood Pressure Check" required/>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Care Instructions / Notes</label>
+                    <textarea th:field="*{description}" rows="3" class="form-control" placeholder="Dosage, instructions, or observations to note"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Category</label>
+                    <select th:field="*{category}" class="form-select">
+                        <option th:each="c : ${categories}" th:value="${c}" th:text="${c.displayName}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Priority</label>
+                    <select th:field="*{priority}" class="form-select">
+                        <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.displayName}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Scheduled Date</label>
+                    <input type="date" th:field="*{scheduledDate}" class="form-control" required/>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Scheduled Time</label>
+                    <input type="time" th:field="*{scheduledTime}" class="form-control" required/>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Assign Caregiver (Live Availability Shown)</label>
+                    <select th:field="*{assignedCaregiverId}" class="form-select">
+                        <option value="">Leave Unclaimed (Any available caregiver can claim)</option>
+                        <option th:each="av : ${familyAvailability}"
+                                th:value="${av.user.id}"
+                                th:text="${av.user.fullName + ' — ' + av.status.displayName}"></option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" th:field="*{criticalTask}" id="criticalCheck"/>
+                        <label class="form-check-label small fw-semibold" for="criticalCheck">
+                            Critical Care Task (requires active completion confirmation &amp; triggers escalation if overdue)
+                        </label>
+                    </div>
+                </div>
+                <div class="col-12" th:if="${availabilityWarning != null}">
+                    <div class="form-check p-3 rounded-3" style="background: var(--cw-warning-bg); border: 1px solid var(--cw-warning-border);">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" th:field="*{confirmUnavailableAssignment}" id="confirmUnavail"/>
+                        <label class="form-check-label small fw-semibold" for="confirmUnavail">
+                            Assign anyway despite caregiver currently being unavailable
+                        </label>
+                    </div>
+                </div>
+                <div class="col-12 d-flex gap-2 pt-2">
+                    <button type="submit" class="btn btn-cw-primary px-4" th:text="${isEdit} ? 'Save Changes' : 'Create Task'">Save</button>
+                    <a th:href="@{/family/tasks}" class="btn btn-cw-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Create Account')}"></head>
+
+<body>
+
+    <nav th:replace="~{fragments/public-nav :: publicNav}"></nav>
+
+    <section class="py-5">
+
+        <div class="container" style="max-width: 680px;">
+
+            <div class="cw-card p-4 p-md-5">
+
+                <div class="mb-4">
+
+                    <span class="cw-badge cw-badge-success mb-2">
+                        Get Started
+                    </span>
+
+                    <h1 class="cw-heading h2 mb-1">
+                        Create your CareWeave account
+                    </h1>
+
+                    <p class="cw-muted small mb-0">
+                        Start a new family workspace or join an existing one
+                        with an invitation code.
+                    </p>
+
+                </div>
+
+                <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+                <form th:action="@{/register}" th:object="${registerRequest}" method="post" class="row g-3">
+
+                    <!-- Boy's Name -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold small">
+                            Name
+                        </label>
+
+                        <input type="text" th:field="*{fullName}" class="form-control"
+                            placeholder="eg : Rayyan Ali" required />
+
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}"
+                            th:errors="*{fullName}">
+                        </div>
+
+                    </div>
+
+                    <!-- Email -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold small">
+                            Email Address
+                        </label>
+
+                        <input type="email" th:field="*{email}" class="form-control" placeholder="rayyan@example.com"
+                            required />
+
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">
+                        </div>
+
+                    </div>
+
+                    <!-- Phone -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold small">
+                            Phone Number
+                        </label>
+
+                        <input type="tel" th:field="*{phoneNumber}" class="form-control" placeholder="+91 9876543210" />
+
+                    </div>
+
+                    <!-- Role -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold small">
+                            Your Role
+                        </label>
+
+                        <select th:field="*{role}" id="roleSelect" class="form-select">
+
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Password -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold small">
+                            Password (min 8 chars)
+                        </label>
+
+                        <input type="password" th:field="*{password}" class="form-control" placeholder="Create password"
+                            required />
+
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}"
+                            th:errors="*{password}">
+                        </div>
+
+                    </div>
+
+                    <!-- Confirm Password -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold small">
+                            Confirm Password
+                        </label>
+
+                        <input type="password" th:field="*{confirmPassword}" class="form-control"
+                            placeholder="Confirm password" required />
+
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}"
+                            th:errors="*{confirmPassword}">
+                        </div>
+
+                    </div>
+
+                    <!-- Workspace Setup -->
+
+                    <div class="col-12">
+
+                        <hr class="my-1" style="border-color: var(--cw-border);" />
+
+                        <label class="form-label fw-semibold small">
+                            Workspace Setup
+                        </label>
+
+                        <div class="d-flex gap-3 flex-wrap">
+
+                            <div class="form-check">
+
+                                <input class="form-check-input" type="radio" th:field="*{workspaceMode}" value="CREATE"
+                                    id="modeCreate" />
+
+                                <label class="form-check-label small" for="modeCreate">
+                                    Create a new family workspace
+                                </label>
+
+                            </div>
+
+                            <div class="form-check">
+
+                                <input class="form-check-input" type="radio" th:field="*{workspaceMode}" value="JOIN"
+                                    id="modeJoin" />
+
+                                <label class="form-check-label small" for="modeJoin">
+                                    Join existing family with code
+                                </label>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Create Workspace -->
+
+                    <div id="createFields" class="col-12 row g-3 m-0 p-0">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold small">
+                                Family Workspace Name
+                            </label>
+
+                            <input type="text" th:field="*{familyName}" id="familyNameInput" class="form-control"
+                                placeholder="e.g. Rayyan Family Care" />
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold small">
+                                Patient Full Name
+                            </label>
+
+                            <input type="text" th:field="*{patientName}" id="patientNameInput" class="form-control"
+                                placeholder="Enter patient name" />
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <label class="form-label fw-semibold small">
+                                Primary Recovery Condition (Optional)
+                            </label>
+
+                            <input type="text" th:field="*{primaryCondition}" class="form-control"
+                                placeholder="e.g. Post-Knee Replacement Recovery" />
+
+                        </div>
+
+                    </div>
+
+                    <!-- Join Workspace -->
+
+                    <div id="joinFields" class="col-12 row g-3 m-0 p-0 d-none">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold small">
+                                Family Invitation Code
+                            </label>
+
+                            <input type="text" th:field="*{inviteCode}" id="inviteCodeInput" class="form-control text-uppercase"
+                                placeholder="CW-CARE-2026" />
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold small">
+                                Relationship to Patient
+                            </label>
+
+                            <input type="text" th:field="*{relationshipLabel}" class="form-control"
+                                placeholder="e.g. Son, Daughter, Spouse" />
+
+                        </div>
+
+                    </div>
+
+                    <!-- Submit -->
+
+                    <div class="col-12 mt-3">
+
+                        <button type="submit" class="btn btn-cw-primary w-100 py-2">
+                            Create Account
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <div class="text-center mt-4 small cw-muted">
+
+                    Already have an account?
+
+                    <a th:href="@{/login}" class="fw-semibold" style="color:var(--cw-forest);">
+                        Sign In
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const modeCreate = document.getElementById('modeCreate');
+            const modeJoin = document.getElementById('modeJoin');
+
+            const createFields = document.getElementById('createFields');
+            const joinFields = document.getElementById('joinFields');
+
+            const roleSelect = document.getElementById('roleSelect');
+            const familyNameInput = document.getElementById('familyNameInput');
+            const patientNameInput = document.getElementById('patientNameInput');
+            const inviteCodeInput = document.getElementById('inviteCodeInput');
+
+            function syncVisibility() {
+                const isPatient = roleSelect && roleSelect.value === 'PATIENT';
+
+                if (isPatient) {
+                    modeJoin.checked = true;
+                    modeCreate.disabled = true;
+                } else {
+                    modeCreate.disabled = false;
+                }
+
+                if (modeJoin.checked) {
+                    createFields.classList.add('d-none');
+                    joinFields.classList.remove('d-none');
+                    if (familyNameInput) familyNameInput.required = false;
+                    if (patientNameInput) patientNameInput.required = false;
+                    if (inviteCodeInput) inviteCodeInput.required = true;
+                } else {
+                    createFields.classList.remove('d-none');
+                    joinFields.classList.add('d-none');
+                    if (familyNameInput) familyNameInput.required = true;
+                    if (patientNameInput) patientNameInput.required = true;
+                    if (inviteCodeInput) inviteCodeInput.required = false;
+                }
+            }
+
+            modeCreate.addEventListener('change', syncVisibility);
+            modeJoin.addEventListener('change', syncVisibility);
+
+            if (roleSelect) {
+                roleSelect.addEventListener('change', syncVisibility);
+            }
+
+            syncVisibility();
+
+        });
+
+    </script>
+
+    <th:block th:replace="~{fragments/head :: scripts}"></th:block>
+
+</body>
+
+</html>

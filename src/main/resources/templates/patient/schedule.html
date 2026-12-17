@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My Care Schedule')}"></head>
+<body>
+<div th:replace="~{fragments/patient-layout :: shell('My Care Schedule', ~{::section})}">
+<section>
+
+    <div class="cw-card p-4 mb-4">
+        <h1 class="cw-heading h2 mb-1">Today's Care Schedule</h1>
+        <p class="cw-muted mb-0">See what care is planned today and which family member is responsible.</p>
+    </div>
+
+    <div class="cw-card p-4" th:if="${tasks.isEmpty()}">
+        <p class="fs-5 cw-muted mb-0 text-center py-4">No care activities scheduled for today.</p>
+    </div>
+
+    <div class="d-grid gap-3" th:if="${!tasks.isEmpty()}">
+        <div th:each="t : ${tasks}" class="cw-card p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="cw-badge cw-badge-success fs-6" th:text="${t.scheduledTime}">09:00</span>
+                    <span th:replace="~{fragments/status-badges :: taskStatus(${t.status})}"></span>
+                </div>
+                <h2 class="h4 mb-1" th:text="${t.title}">Task</h2>
+                <p class="cw-muted mb-1" th:text="${t.description}"></p>
+                <div class="small cw-muted">
+                    Caregiver: <strong th:text="${t.assignedCaregiver != null ? t.assignedCaregiver.fullName : 'Waiting for family member'}">Caregiver</strong>
+                </div>
+            </div>
+
+            <div th:if="${t.status.name() == 'COMPLETED' && !t.patientConfirmed}">
+                <form th:action="@{/patient/tasks/{id}/confirm(id=${t.id})}" method="post" class="m-0">
+                    <input type="hidden" name="redirect" value="/patient/schedule"/>
+                    <button type="submit" class="btn btn-cw-primary btn-lg">Confirm Care Received</button>
+                </form>
+            </div>
+            <div th:if="${t.patientConfirmed}">
+                <span class="cw-badge cw-badge-success fs-6">Confirmed by You</span>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

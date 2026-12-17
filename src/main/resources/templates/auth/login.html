@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Sign In')}"></head>
+
+<body>
+
+    <nav th:replace="~{fragments/public-nav :: publicNav}"></nav>
+
+    <section class="py-5">
+        <div class="container" style="max-width: 480px;">
+
+            <div class="cw-card p-4 p-md-5">
+
+                <div class="text-center mb-4">
+                    <img th:src="@{/images/careweave-logo.svg}" alt="CareWeave" width="44" height="44" class="mb-2" />
+
+                    <h1 class="cw-heading h3 mb-1">Welcome back</h1>
+
+                    <p class="cw-muted small mb-0">
+                        Sign in to your family care workspace
+                    </p>
+                </div>
+
+                <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+                <div th:if="${loginError}" class="alert alert-danger small" th:text="${loginError}">
+                </div>
+
+                <div th:if="${logoutSuccess}" class="alert alert-success small" th:text="${logoutSuccess}">
+                </div>
+
+                <form th:action="@{/login}" method="post" class="d-grid gap-3">
+
+                    <div>
+                        <label for="email" class="form-label fw-semibold small">
+                            Email Address
+                        </label>
+
+                        <input id="email" name="email" type="email" class="form-control" placeholder="name@example.com"
+                            required autofocus />
+                    </div>
+
+                    <div>
+                        <label for="password" class="form-label fw-semibold small">
+                            Password
+                        </label>
+
+                        <input id="password" name="password" type="password" class="form-control"
+                            placeholder="Enter your password" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-cw-primary w-100 py-2 mt-1">
+                        Sign In
+                    </button>
+
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top" style="border-color: var(--cw-border) !important;">
+
+                    <p class="small cw-muted mb-2">
+                        New to CareWeave?
+                    </p>
+
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+
+                        <a th:href="@{/register}" class="btn btn-cw-outline btn-sm">
+                            Create Account
+                        </a>
+
+                        <a th:href="@{/join-family}" class="btn btn-cw-secondary btn-sm">
+                            Join via Invite Code
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <th:block th:replace="~{fragments/head :: scripts}"></th:block>
+
+</body>
+
+</html>

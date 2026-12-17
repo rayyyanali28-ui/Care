@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="shell(pageTitle, content)" class="cw-patient-shell">
+    <header class="cw-topbar py-3">
+        <div class="container d-flex align-items-center justify-content-between gap-2">
+            <a th:href="@{/patient/dashboard}" class="d-flex align-items-center gap-2 text-decoration-none">
+                <img th:src="@{/images/careweave-logo.svg}" alt="CareWeave" width="38" height="38"/>
+                <div>
+                    <div class="cw-heading fs-5 lh-1">CareWeave</div>
+                    <small class="cw-muted" th:text="${activeFamily != null ? activeFamily.familyName : 'Patient Care'}">Family Care</small>
+                </div>
+            </a>
+
+            <div class="d-none d-md-flex align-items-center gap-2">
+                <a th:href="@{/patient/dashboard}" class="btn btn-sm"
+                   th:classappend="${currentPath == '/patient/dashboard' ? 'btn-cw-primary' : 'btn-cw-outline'}">Home</a>
+                <a th:href="@{/patient/schedule}" class="btn btn-sm"
+                   th:classappend="${currentPath == '/patient/schedule' ? 'btn-cw-primary' : 'btn-cw-outline'}">My Schedule</a>
+                <a th:href="@{/patient/request-help}" class="btn btn-sm"
+                   th:classappend="${currentPath == '/patient/request-help' ? 'btn-cw-primary' : 'btn-cw-outline'}">Request Help</a>
+                <a th:href="@{/patient/care-history}" class="btn btn-sm"
+                   th:classappend="${currentPath == '/patient/care-history' ? 'btn-cw-primary' : 'btn-cw-outline'}">Care History</a>
+                <a th:href="@{/patient/profile}" class="btn btn-sm"
+                   th:classappend="${currentPath == '/patient/profile' ? 'btn-cw-primary' : 'btn-cw-outline'}">My Profile</a>
+            </div>
+
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-sm btn-cw-outline">
+                    <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+                    <span class="d-none d-sm-inline">Sign Out</span>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <main class="container py-4">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="${content}"></div>
+    </main>
+
+    <!-- Patient Mobile Bottom Navigation (Large Touch Targets) -->
+    <nav class="cw-mobile-bottom-nav" aria-label="Patient mobile navigation">
+        <a th:href="@{/patient/dashboard}" th:classappend="${currentPath == '/patient/dashboard' ? 'active' : ''}">
+            <i data-lucide="home" style="width:20px;height:20px;"></i>
+            <span>Home</span>
+        </a>
+        <a th:href="@{/patient/schedule}" th:classappend="${currentPath == '/patient/schedule' ? 'active' : ''}">
+            <i data-lucide="calendar" style="width:20px;height:20px;"></i>
+            <span>Schedule</span>
+        </a>
+        <a th:href="@{/patient/request-help}" th:classappend="${currentPath == '/patient/request-help' ? 'active' : ''}">
+            <i data-lucide="hand-heart" style="width:20px;height:20px;"></i>
+            <span>Help</span>
+        </a>
+        <a th:href="@{/patient/care-history}" th:classappend="${currentPath == '/patient/care-history' ? 'active' : ''}">
+            <i data-lucide="check-square" style="width:20px;height:20px;"></i>
+            <span>History</span>
+        </a>
+        <a th:href="@{/patient/profile}" th:classappend="${currentPath == '/patient/profile' ? 'active' : ''}">
+            <i data-lucide="user" style="width:20px;height:20px;"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+</div>
+
+</body>
+</html>

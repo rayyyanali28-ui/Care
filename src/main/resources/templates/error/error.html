@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Action Notice')}"></head>
+<body>
+<nav th:replace="~{fragments/public-nav :: publicNav}"></nav>
+<section class="py-5">
+    <div class="container" style="max-width:560px;">
+        <div class="cw-card p-5 text-center">
+            <span class="cw-badge cw-badge-warning mb-3">Notice</span>
+            <h1 class="cw-heading h3 mb-2" th:text="${errorTitle != null ? errorTitle : 'Action Notice'}">Notice</h1>
+            <p class="cw-muted mb-4" th:text="${errorMessage != null ? errorMessage : 'Unable to complete the requested action.'}"></p>
+            <a href="javascript:history.back()" class="btn btn-cw-primary">Go Back</a>
+        </div>
+    </div>
+</section>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

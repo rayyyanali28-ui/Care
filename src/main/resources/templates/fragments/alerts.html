@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert border-0 shadow-sm mb-3 d-flex align-items-center gap-2"
+         style="background-color: var(--cw-success-bg); color: var(--cw-success-text); border-radius: 14px;" role="alert">
+        <i data-lucide="check-circle-2" style="width:18px;height:18px;"></i>
+        <span th:text="${successMessage}">Success</span>
+    </div>
+    <div th:if="${errorMessage}" class="alert border-0 shadow-sm mb-3 d-flex align-items-center gap-2"
+         style="background-color: var(--cw-critical-bg); color: var(--cw-critical-text); border-radius: 14px;" role="alert">
+        <i data-lucide="alert-circle" style="width:18px;height:18px;"></i>
+        <span th:text="${errorMessage}">Error</span>
+    </div>
+    <div th:if="${availabilityWarning}" class="alert border-0 shadow-sm mb-3 d-flex align-items-start gap-2"
+         style="background-color: var(--cw-warning-bg); color: var(--cw-warning-text); border-radius: 14px;" role="alert">
+        <i data-lucide="alert-triangle" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>
+        <div>
+            <div class="fw-semibold">Caregiver Availability Warning</div>
+            <div th:text="${availabilityWarning}">Warning</div>
+        </div>
+    </div>
+    <div th:if="${emergencyConfirmation}" class="alert border-0 shadow-sm mb-4 p-4"
+         style="background-color: var(--cw-critical-bg); color: var(--cw-critical-text); border: 2px solid var(--cw-critical-border) !important; border-radius: 16px;" role="alert">
+        <div class="d-flex align-items-start gap-3">
+            <i data-lucide="siren" style="width:28px;height:28px;flex-shrink:0;"></i>
+            <div>
+                <h5 class="mb-1 fw-bold" style="color: var(--cw-critical-text);">Emergency Alert Sent to Family Caregivers</h5>
+                <p class="mb-0" th:text="${emergencyConfirmation}"></p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

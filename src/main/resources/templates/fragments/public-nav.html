@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav th:fragment="publicNav" class="navbar navbar-expand-lg cw-public-nav sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" th:href="@{/}" style="color: var(--cw-deep-forest);">
+            <img th:src="@{/images/careweave-logo.svg}" alt="CareWeave Logo" width="34" height="34"/>
+            <span class="cw-heading fs-5">CareWeave</span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavMenu">
+            <i data-lucide="menu"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="publicNavMenu">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
+                <li class="nav-item"><a class="nav-link fw-medium" th:href="@{/}">Home</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" th:href="@{/#how-it-works}">How It Works</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" th:href="@{/#features}">Features</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" th:href="@{/about}">About CareWeave</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" th:href="@{/join-family}">Join Family</a></li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <div sec:authorize="isAnonymous()" class="d-flex gap-2">
+                    <a th:href="@{/login}" class="btn btn-cw-outline btn-sm px-3">Sign In</a>
+                    <a th:href="@{/register}" class="btn btn-cw-primary btn-sm px-3">Get Started</a>
+                </div>
+                <div sec:authorize="isAuthenticated()" class="d-flex gap-2">
+                    <a sec:authorize="hasRole('PATIENT')" th:href="@{/patient/dashboard}" class="btn btn-cw-primary btn-sm px-3">Open Patient Dashboard</a>
+                    <a sec:authorize="hasAnyRole('FAMILY_ADMIN','FAMILY_MEMBER')" th:href="@{/family/dashboard}" class="btn btn-cw-primary btn-sm px-3">Open Family Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<footer th:fragment="publicFooter" class="cw-section-forest py-5">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-5">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <img th:src="@{/images/careweave-logo.svg}" alt="CareWeave" width="32" height="32"/>
+                    <span class="cw-heading fs-5 text-white">CareWeave</span>
+                </div>
+                <p class="mb-2 opacity-75">Care is shared. Responsibility is clear.</p>
+                <p class="small opacity-75 mb-0">
+                    Collaborative post-hospitalization care coordination built for families.
+                    CareWeave supports coordination and never replaces professional clinical judgment or emergency services.
+                </p>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="fw-semibold mb-2">Platform</div>
+                <ul class="list-unstyled small opacity-75 d-grid gap-1">
+                    <li><a th:href="@{/}" class="text-white text-decoration-none">Landing Page</a></li>
+                    <li><a th:href="@{/about}" class="text-white text-decoration-none">About CareWeave</a></li>
+                    <li><a th:href="@{/join-family}" class="text-white text-decoration-none">Join a Family</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-4">
+                <div class="fw-semibold mb-2">Account</div>
+                <ul class="list-unstyled small opacity-75 d-grid gap-1">
+                    <li><a th:href="@{/login}" class="text-white text-decoration-none">Sign In</a></li>
+                    <li><a th:href="@{/register}" class="text-white text-decoration-none">Create Care Workspace</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="border-light opacity-25 my-4"/>
+        <div class="d-flex flex-wrap justify-content-between small opacity-75">
+            <span>&copy; 2026 CareWeave. Forest Green &times; Sand Beige Care Coordination System.</span>
+            <span>Private Family Workspaces &bull; Role-Based Access</span>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

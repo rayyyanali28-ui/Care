@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('CareWeave — Collaborative Family Care Coordination')}"></head>
+<body>
+
+<nav th:replace="~{fragments/public-nav :: publicNav}"></nav>
+
+<!-- 1. HERO SECTION -->
+<section class="cw-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="cw-badge cw-badge-success mb-3">
+                    <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+                    Care is shared. Responsibility is clear.
+                </span>
+                <h1 class="cw-heading cw-hero-title mb-3">
+                    Better care begins with better coordination.
+                </h1>
+                <p class="lead cw-muted mb-4">
+                    One shared space for families to organize care, support patients, and make every responsibility clear.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a th:href="@{/register}" class="btn btn-cw-primary btn-lg px-4">
+                        Get Started
+                        <i data-lucide="arrow-right" style="width:18px;height:18px;"></i>
+                    </a>
+                    <a href="#features" class="btn btn-cw-outline btn-lg px-4">
+                        Explore Features
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 small cw-muted">
+                    <span class="d-flex align-items-center gap-1"><i data-lucide="check" style="width:16px;height:16px;color:var(--cw-forest);"></i> Clear caregiver ownership</span>
+                    <span class="d-flex align-items-center gap-1"><i data-lucide="check" style="width:16px;height:16px;color:var(--cw-forest);"></i> One-tap patient help</span>
+                    <span class="d-flex align-items-center gap-1"><i data-lucide="check" style="width:16px;height:16px;color:var(--cw-forest);"></i> Isolated family workspaces</span>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="cw-card p-3 p-md-4">
+                    <img th:src="@{/images/hero-care.svg}" alt="CareWeave Family Coordination Workspace" class="img-fluid rounded-4"/>
+                    <div class="row g-2 mt-2">
+                        <div class="col-4">
+                            <div class="cw-card-soft text-center py-2">
+                                <div class="fw-bold" style="color:var(--cw-deep-forest);">Who</div>
+                                <small class="cw-muted">Owns each task</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="cw-card-soft text-center py-2">
+                                <div class="fw-bold" style="color:var(--cw-deep-forest);">When</div>
+                                <small class="cw-muted">They're available</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="cw-card-soft text-center py-2">
+                                <div class="fw-bold" style="color:var(--cw-deep-forest);">Done</div>
+                                <small class="cw-muted">Dual confirmation</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. THE PROBLEM -->
+<section class="cw-section cw-section-ivory">
+    <div class="container">
+        <div class="text-center mx-auto mb-5" style="max-width:720px;">
+            <span class="cw-badge cw-badge-warning mb-2">The Post-Hospitalization Gap</span>
+            <h2 class="cw-heading h1 mb-3">Why home recovery feels chaotic for families</h2>
+            <p class="cw-muted mb-0">
+                Reminder apps only say <em>what</em> needs to be done. After hospital discharge, families need clarity on <strong>who</strong> is responsible, <strong>whether</strong> they are available, and <strong>if</strong> care actually happened.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="cw-card h-100">
+                    <div class="cw-brand-mark mb-3" style="background:var(--cw-soft-olive);">
+                        <i data-lucide="help-circle" style="color:var(--cw-deep-forest);"></i>
+                    </div>
+                    <h3 class="h5">Unclear Ownership</h3>
+                    <p class="cw-muted small mb-0">Multiple relatives assume someone else gave evening medication or checked vitals, leading to missed or duplicated doses.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="cw-card h-100">
+                    <div class="cw-brand-mark mb-3" style="background:var(--cw-soft-olive);">
+                        <i data-lucide="calendar-x" style="color:var(--cw-deep-forest);"></i>
+                    </div>
+                    <h3 class="h5">Conflicting Schedules</h3>
+                    <p class="cw-muted small mb-0">Work shifts, sleep, and errands collide. Without live caregiver availability, urgent needs get routed to the wrong person.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="cw-card h-100">
+                    <div class="cw-brand-mark mb-3" style="background:var(--cw-soft-olive);">
+                        <i data-lucide="message-square-dashed" style="color:var(--cw-deep-forest);"></i>
+                    </div>
+                    <h3 class="h5">Patient Hesitation</h3>
+                    <p class="cw-muted small mb-0">Recovering patients often hesitate to call busy family members for water, pain discomfort, or walking support.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. HOW CAREWEAVE WORKS -->
+<section id="how-it-works" class="cw-section">
+    <div class="container">
+        <div class="text-center mx-auto mb-5" style="max-width:680px;">
+            <span class="cw-badge cw-badge-success mb-2">Simple 3-Step Flow</span>
+            <h2 class="cw-heading h1 mb-3">How CareWeave works</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="cw-card cw-card-hover h-100">
+                    <div class="cw-badge cw-badge-success mb-3">Step 1</div>
+                    <h3 class="h5">Create a Family Workspace</h3>
+                    <p class="cw-muted small mb-0">Set up your private recovery workspace, enter discharge care instructions, and invite relatives with a unique workspace code.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="cw-card cw-card-hover h-100">
+                    <div class="cw-badge cw-badge-success mb-3">Step 2</div>
+                    <h3 class="h5">Claim Tasks &amp; Share Availability</h3>
+                    <p class="cw-muted small mb-0">Caregivers mark when they are Available, Busy, or Sleeping, and claim scheduled medication, meal, or therapy tasks.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="cw-card cw-card-hover h-100">
+                    <div class="cw-badge cw-badge-success mb-3">Step 3</div>
+                    <h3 class="h5">Confirm, Log &amp; Escalate Safely</h3>
+                    <p class="cw-muted small mb-0">Every completion is logged in the Care Journal, confirmed by the patient, and overdue critical tasks alert available caregivers automatically.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. MAIN FEATURES -->
+<section id="features" class="cw-section cw-section-ivory">
+    <div class="container">
+        <div class="text-center mx-auto mb-5" style="max-width:700px;">
+            <span class="cw-badge cw-badge-success mb-2">Built for Accountability</span>
+            <h2 class="cw-heading h1 mb-3">Everything families need in one calm place</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="cw-card h-100">
+                    <i data-lucide="clipboard-check" class="mb-3" style="color:var(--cw-forest);"></i>
+                    <h3 class="h6">Task Accountability</h3>
+                    <p class="cw-muted small mb-0">Assign, claim, reassign, and confirm critical tasks with a full audit history.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="cw-card h-100">
+                    <i data-lucide="clock-alert" class="mb-3" style="color:var(--cw-forest);"></i>
+                    <h3 class="h6">Smart Escalations</h3>
+                    <p class="cw-muted small mb-0">Upcoming reminders before due time, grace periods, and calm overdue follow-up alerts.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="cw-card h-100">
+                    <i data-lucide="hand-heart" class="mb-3" style="color:var(--cw-forest);"></i>
+                    <h3 class="h6">One-Tap Patient Help</h3>
+                    <p class="cw-muted small mb-0">Large buttons for water, food, pain, walking aid, companionship, or emergency alert.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="cw-card h-100">
+                    <i data-lucide="book-open-text" class="mb-3" style="color:var(--cw-forest);"></i>
+                    <h3 class="h6">Shared Care Journal</h3>
+                    <p class="cw-muted small mb-0">Chronological recovery notes, meals, and observations visible to the whole family.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. FAMILY COLLABORATION & 6. PATIENT SUPPORT -->
+<section class="cw-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="cw-card h-100 p-4">
+                    <span class="cw-badge cw-badge-success mb-2">Family Collaboration</span>
+                    <h3 class="h3 mb-3">Real-time coordination without constant group-chat noise</h3>
+                    <p class="cw-muted">
+                        When Rohan claims an afternoon wound check or Ananya completes morning medication, every connected caregiver dashboard updates instantaneously via WebSockets.
+                    </p>
+                    <ul class="list-unstyled d-grid gap-2 small mb-0">
+                        <li class="d-flex gap-2"><i data-lucide="check-circle-2" style="width:18px;color:var(--cw-forest);"></i> Live availability checks before task assignment</li>
+                        <li class="d-flex gap-2"><i data-lucide="check-circle-2" style="width:18px;color:var(--cw-forest);"></i> Recurring weekly caregiver shift windows</li>
+                        <li class="d-flex gap-2"><i data-lucide="check-circle-2" style="width:18px;color:var(--cw-forest);"></i> Automatic request routing to available caregivers</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="cw-card h-100 p-4" style="background-color: var(--cw-soft-olive);">
+                    <span class="cw-badge cw-badge-success mb-2">Patient Support</span>
+                    <h3 class="h3 mb-3">Dignified, accessible interface designed for recovery</h3>
+                    <p class="cw-muted">
+                        Patients get their own calm, high-contrast portal with large touch targets — allowing them to view today's care schedule, confirm care received, and ask for help in one tap.
+                    </p>
+                    <ul class="list-unstyled d-grid gap-2 small mb-0">
+                        <li class="d-flex gap-2"><i data-lucide="check-circle-2" style="width:18px;color:var(--cw-forest);"></i> Separate caregiver &amp; patient completion confirmations</li>
+                        <li class="d-flex gap-2"><i data-lucide="check-circle-2" style="width:18px;color:var(--cw-forest);"></i> Distinct, unmistakable emergency help button</li>
+                        <li class="d-flex gap-2"><i data-lucide="check-circle-2" style="width:18px;color:var(--cw-forest);"></i> Zero medical advice — human-centered care coordination</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 7. WHY CAREWEAVE -->
+<section class="cw-section cw-section-ivory">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+                <span class="cw-badge cw-badge-success mb-2">Why CareWeave</span>
+                <h2 class="cw-heading h1 mb-3">Designed for real family caregiving dynamics</h2>
+                <p class="cw-muted mb-0">
+                    CareWeave never assumes a missed reminder equals neglect. It uses calm, respectful status language and ensures human follow-up when a critical care confirmation is overdue.
+                </p>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="cw-card-soft h-100">
+                            <h4 class="h6">Dual Confirmation</h4>
+                            <p class="small cw-muted mb-0">Caregiver marks task complete; patient can separately confirm care was received.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="cw-card-soft h-100">
+                            <h4 class="h6">Availability-Aware</h4>
+                            <p class="small cw-muted mb-0">Warns before assigning tasks to sleeping or busy caregivers and suggests active ones.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="cw-card-soft h-100">
+                            <h4 class="h6">Persistent History</h4>
+                            <p class="small cw-muted mb-0">Every claim, reassignment, escalation, and note is preserved in MySQL.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="cw-card-soft h-100">
+                            <h4 class="h6">Responsive Anywhere</h4>
+                            <p class="small cw-muted mb-0">Built for desktop coordination, tablet bedside view, and mobile bottom-bar quick actions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 8. PRIVACY AND SECURITY -->
+<section class="cw-section">
+    <div class="container">
+        <div class="cw-card p-4 p-lg-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="cw-badge cw-badge-success mb-2">Privacy &amp; Security</span>
+                    <h2 class="cw-heading h2 mb-2">Strict family workspace isolation by design</h2>
+                    <p class="cw-muted mb-0">
+                        Every family workspace is isolated at the backend service and query layer. Passwords are hashed with BCrypt, routes are protected by Spring Security roles, forms enforce CSRF tokens, and WebSocket subscriptions verify family membership before streaming updates.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a th:href="@{/register}" class="btn btn-cw-primary btn-lg px-4">Create Free Workspace</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 9. FOOTER -->
+<footer th:replace="~{fragments/public-nav :: publicFooter}"></footer>
+
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Care Journal')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell('Shared Care Journal', ~{::section})}">
+<section>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="cw-card">
+                <h2 class="h5 mb-1">Add Care Journal Entry</h2>
+                <p class="small cw-muted mb-3">Record meals, recovery observations, or assistance provided.</p>
+                <form th:action="@{/family/journal}" th:object="${journalForm}" method="post" class="d-grid gap-3">
+                    <div>
+                        <label class="form-label small fw-semibold">Entry Type</label>
+                        <select th:field="*{entryType}" class="form-select">
+                            <option th:each="t : ${entryTypes}" th:value="${t}" th:text="${t.displayName}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Title (Optional)</label>
+                        <input type="text" th:field="*{title}" class="form-control" placeholder="e.g. Afternoon Tea &amp; Rest"/>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Date</label>
+                        <input type="date" th:field="*{entryDate}" class="form-control" required/>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Care Note</label>
+                        <textarea th:field="*{content}" rows="4" class="form-control" placeholder="e.g. Patient seemed rested after physical therapy and drank 300ml water." required></textarea>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></div>
+                    </div>
+                    <button type="submit" class="btn btn-cw-primary">Save Journal Entry</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="cw-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                    <h2 class="h5 mb-0">Chronological Care Timeline</h2>
+                    <form th:action="@{/family/journal}" method="get" class="d-flex gap-2 align-items-center">
+                        <input type="date" name="date" class="form-control form-control-sm" th:value="${selectedDate}"/>
+                        <button type="submit" class="btn btn-sm btn-cw-outline">Filter</button>
+                        <a th:if="${selectedDate != null}" th:href="@{/family/journal}" class="btn btn-sm btn-cw-outline">All</a>
+                    </form>
+                </div>
+
+                <div th:if="${entries.isEmpty()}" class="cw-card-soft text-center py-4 cw-muted">
+                    No care journal entries found for this filter.
+                </div>
+
+                <div class="cw-timeline" th:if="${!entries.isEmpty()}">
+                    <div class="cw-timeline-item" th:each="entry : ${entries}">
+                        <div class="d-flex justify-content-between flex-wrap gap-2 mb-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="cw-badge cw-badge-success" th:text="${entry.entryType.displayName}">Note</span>
+                                <strong th:text="${entry.title}">Title</strong>
+                            </div>
+                            <small class="cw-muted" th:text="${entry.entryDate + ' • ' + #temporals.format(entry.createdAt, 'hh:mm a')}">Time</small>
+                        </div>
+                        <p class="mb-1" th:text="${entry.content}">Content</p>
+                        <small class="cw-muted">Author: <strong th:text="${entry.author.fullName}">Author</strong></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

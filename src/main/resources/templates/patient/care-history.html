@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Care History')}"></head>
+<body>
+<div th:replace="~{fragments/patient-layout :: shell('Care Received History', ~{::section})}">
+<section>
+
+    <div class="cw-card p-4 mb-4">
+        <h1 class="cw-heading h2 mb-1">Care You Have Received</h1>
+        <p class="cw-muted mb-0">Review completed medications, meals, and care tasks and confirm them.</p>
+    </div>
+
+    <div class="cw-card p-4" th:if="${completedTasks.isEmpty()}">
+        <p class="cw-muted mb-0">No completed care records yet.</p>
+    </div>
+
+    <div class="d-grid gap-3" th:if="${!completedTasks.isEmpty()}">
+        <div th:each="t : ${completedTasks}" class="cw-card p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="h5 mb-1" th:text="${t.title}">Task</h2>
+                <div class="small cw-muted mb-1">
+                    Caregiver: <strong th:text="${t.completedBy != null ? t.completedBy.fullName : 'Family Caregiver'}">Name</strong>
+                    &bull; <span th:text="${t.scheduledDate + ' at ' + t.scheduledTime}">Date</span>
+                </div>
+                <div class="small" th:text="${t.completionNotes}">Notes</div>
+            </div>
+            <div>
+                <form th:if="${!t.patientConfirmed}" th:action="@{/patient/tasks/{id}/confirm(id=${t.id})}" method="post" class="m-0">
+                    <input type="hidden" name="redirect" value="/patient/care-history"/>
+                    <button type="submit" class="btn btn-cw-primary btn-lg">Confirm Care Received</button>
+                </form>
+                <span th:if="${t.patientConfirmed}" class="cw-badge cw-badge-success fs-6">Confirmed by You</span>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

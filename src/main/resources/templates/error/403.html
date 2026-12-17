@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Access Restricted')}"></head>
+<body>
+<nav th:replace="~{fragments/public-nav :: publicNav}"></nav>
+<section class="py-5">
+    <div class="container" style="max-width:560px;">
+        <div class="cw-card p-5 text-center">
+            <span class="cw-badge cw-badge-critical mb-3">403 &bull; Access Restricted</span>
+            <h1 class="cw-heading h3 mb-2" th:text="${errorTitle != null ? errorTitle : 'Access Restricted'}">Access Restricted</h1>
+            <p class="cw-muted mb-4" th:text="${errorMessage != null ? errorMessage : 'You do not have permission to access this workspace or page.'}"></p>
+            <a th:href="@{/}" class="btn btn-cw-primary">Return to CareWeave Home</a>
+        </div>
+    </div>
+</section>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

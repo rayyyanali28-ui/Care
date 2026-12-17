@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="shell(pageTitle, content)" class="cw-app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="cwSidebarBackdrop" class="cw-sidebar-backdrop"></div>
+
+    <!-- Collapsible Deep Forest Green Sidebar -->
+    <aside id="cwSidebar" class="cw-sidebar">
+        <a th:href="@{/family/dashboard}" class="cw-brand">
+            <span class="cw-brand-mark">
+                <i data-lucide="heart-handshake" style="width:20px;height:20px;color:#F1E8D8;"></i>
+            </span>
+            <div class="cw-brand-text">
+                <div class="cw-heading text-white fs-5 lh-1">CareWeave</div>
+                <small class="opacity-75" style="font-size:0.72rem;" th:text="${activeFamily != null ? activeFamily.familyName : 'Workspace'}">Family</small>
+            </div>
+        </a>
+
+        <ul class="cw-nav-list">
+            <li>
+                <a th:href="@{/family/dashboard}" th:classappend="${currentPath == '/family/dashboard' ? 'active' : ''}" class="cw-nav-link">
+                    <i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>
+                    <span class="cw-nav-label">Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/family/tasks}" th:classappend="${currentPath.startsWith('/family/tasks') ? 'active' : ''}" class="cw-nav-link">
+                    <i data-lucide="clipboard-check" style="width:18px;height:18px;"></i>
+                    <span class="cw-nav-label">Care Tasks</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/family/requests}" th:classappend="${currentPath.startsWith('/family/requests') ? 'active' : ''}" class="cw-nav-link">
+                    <i data-lucide="bell-ring" style="width:18px;height:18px;"></i>
+                    <span class="cw-nav-label">Patient Requests</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/family/availability}" th:classappend="${currentPath.startsWith('/family/availability') ? 'active' : ''}" class="cw-nav-link">
+                    <i data-lucide="calendar-clock" style="width:18px;height:18px;"></i>
+                    <span class="cw-nav-label">Availability</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/family/journal}" th:classappend="${currentPath.startsWith('/family/journal') ? 'active' : ''}" class="cw-nav-link">
+                    <i data-lucide="book-open-text" style="width:18px;height:18px;"></i>
+                    <span class="cw-nav-label">Care Journal</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/family/patient}" th:classappend="${currentPath.startsWith('/family/patient') ? 'active' : ''}" class="cw-nav-link">
+                    <i data-lucide="user-round-heart" style="width:18px;height:18px;"></i>
+                    <span class="cw-nav-label">Patient Profile</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/family/members}" th:classappend="${currentPath.startsWith('/family/members') ? 'active' : ''}" class="cw-nav-link">
+                    <i data-lucide="users" style="width:18px;height:18px;"></i>
+                    <span class="cw-nav-label">Family Members</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/family/notifications}" th:classappend="${currentPath.startsWith('/family/notifications') ? 'active' : ''}" class="cw-nav-link">
+                    <i data-lucide="bell" style="width:18px;height:18px;"></i>
+                    <span class="cw-nav-label">Notifications</span>
+                    <span th:if="${unreadNotificationCount != null && unreadNotificationCount > 0}"
+                          class="badge rounded-pill ms-auto cw-notif-badge"
+                          style="background:#FFFDF8;color:#244C3B;"
+                          th:text="${unreadNotificationCount}">0</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/family/settings}" th:classappend="${currentPath.startsWith('/family/settings') ? 'active' : ''}" class="cw-nav-link">
+                    <i data-lucide="settings" style="width:18px;height:18px;"></i>
+                    <span class="cw-nav-label">Settings</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="pt-3 border-top border-light border-opacity-10">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="cw-nav-link w-100 border-0 bg-transparent text-start">
+                    <i data-lucide="log-out" style="width:18px;height:18px;"></i>
+                    <span class="cw-nav-label">Sign Out</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="cw-main-wrapper">
+        <header class="cw-topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button id="mobileMenuBtn" class="btn btn-sm btn-cw-outline d-lg-none px-2 py-1" type="button" aria-label="Open menu">
+                    <i data-lucide="menu" style="width:18px;height:18px;"></i>
+                </button>
+                <button id="sidebarCollapseBtn" class="btn btn-sm btn-cw-outline d-none d-lg-inline-flex px-2 py-1" type="button" aria-label="Toggle sidebar">
+                    <i data-lucide="panel-left" style="width:18px;height:18px;"></i>
+                </button>
+                <div>
+                    <h1 class="cw-heading h5 mb-0" th:text="${pageTitle}">CareWeave</h1>
+                    <div class="small cw-muted d-none d-sm-block" th:if="${activeFamily != null}">
+                        <span th:text="${activeFamily.familyName}">Family</span>
+                        &bull; Invite: <strong th:text="${activeFamily.inviteCode}">CODE</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 gap-sm-3">
+                <a th:href="@{/family/tasks/create}" class="btn btn-cw-primary btn-sm d-none d-md-inline-flex">
+                    <i data-lucide="plus" style="width:16px;height:16px;"></i>
+                    <span>New Task</span>
+                </a>
+                <a th:href="@{/family/notifications}" class="position-relative btn btn-sm btn-cw-outline px-2 py-1" aria-label="Notifications">
+                    <i data-lucide="bell" style="width:18px;height:18px;"></i>
+                    <span th:classappend="${unreadNotificationCount == null || unreadNotificationCount == 0 ? 'd-none' : ''}"
+                          class="position-absolute top-0 start-100 translate-middle badge rounded-pill cw-notif-badge"
+                          style="background-color: var(--cw-critical-text); font-size: 0.68rem;"
+                          th:text="${unreadNotificationCount != null ? unreadNotificationCount : 0}">0</span>
+                </a>
+                <div class="d-none d-sm-flex align-items-center gap-2 ps-2 border-start" style="border-color: var(--cw-border) !important;">
+                    <div class="text-end lh-sm">
+                        <div class="fw-semibold small" th:text="${currentUser != null ? currentUser.fullName : 'Caregiver'}">User</div>
+                        <div class="cw-muted" style="font-size: 0.74rem;" th:text="${activeMembership != null ? activeMembership.memberRole.displayName : ''}">Role</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="cw-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div th:replace="${content}"></div>
+        </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="cw-mobile-bottom-nav" aria-label="Mobile quick actions">
+        <a th:href="@{/family/dashboard}" th:classappend="${currentPath == '/family/dashboard' ? 'active' : ''}">
+            <i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>
+            <span>Home</span>
+        </a>
+        <a th:href="@{/family/tasks}" th:classappend="${currentPath.startsWith('/family/tasks') ? 'active' : ''}">
+            <i data-lucide="clipboard-check" style="width:18px;height:18px;"></i>
+            <span>Tasks</span>
+        </a>
+        <a th:href="@{/family/requests}" th:classappend="${currentPath.startsWith('/family/requests') ? 'active' : ''}">
+            <i data-lucide="bell-ring" style="width:18px;height:18px;"></i>
+            <span>Requests</span>
+        </a>
+        <a th:href="@{/family/availability}" th:classappend="${currentPath.startsWith('/family/availability') ? 'active' : ''}">
+            <i data-lucide="calendar-clock" style="width:18px;height:18px;"></i>
+            <span>Status</span>
+        </a>
+        <a th:href="@{/family/journal}" th:classappend="${currentPath.startsWith('/family/journal') ? 'active' : ''}">
+            <i data-lucide="book-open-text" style="width:18px;height:18px;"></i>
+            <span>Journal</span>
+        </a>
+    </nav>
+</div>
+
+</body>
+</html>

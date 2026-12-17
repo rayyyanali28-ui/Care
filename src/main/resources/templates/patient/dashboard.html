@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Patient Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/patient-layout :: shell('Patient Home', ~{::section})}">
+<section data-cw-live-refresh="true">
+
+    <!-- Warm High-Contrast Patient Greeting -->
+    <div class="cw-card mb-4 p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="cw-heading h2 mb-1">Hello, <span th:text="${currentUser.fullName}">Patient</span></h1>
+                <p class="fs-5 cw-muted mb-0">
+                    Your family is here with you.
+                    <span th:if="${!dashboard.availableCaregivers.isEmpty()}">
+                        Available now: <strong style="color:var(--cw-deep-forest);" th:each="av, i : ${dashboard.availableCaregivers}"
+                                                 th:text="${av.user.fullName + (i.last ? '' : ', ')}"></strong>
+                    </span>
+                </p>
+            </div>
+            <a th:href="@{/patient/schedule}" class="btn btn-cw-outline btn-lg">View Today's Schedule</a>
+        </div>
+    </div>
+
+    <!-- One-Tap Help Requests -->
+    <div class="cw-card mb-4 p-4">
+        <h2 class="cw-heading h3 mb-1">Need Something Right Now?</h2>
+        <p class="cw-muted mb-3">Tap any button below to let your family know immediately.</p>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-lg">
+                <form th:action="@{/patient/requests/quick}" method="post" class="m-0">
+                    <input type="hidden" name="category" value="WATER"/>
+                    <button type="submit" class="cw-patient-action-btn">
+                        <i data-lucide="droplets" style="width:34px;height:34px;color:var(--cw-forest);"></i>
+                        <span>Water</span>
+                    </button>
+                </form>
+            </div>
+            <div class="col-6 col-md-4 col-lg">
+                <form th:action="@{/patient/requests/quick}" method="post" class="m-0">
+                    <input type="hidden" name="category" value="FOOD"/>
+                    <button type="submit" class="cw-patient-action-btn">
+                        <i data-lucide="utensils" style="width:34px;height:34px;color:var(--cw-forest);"></i>
+                        <span>Food</span>
+                    </button>
+                </form>
+            </div>
+            <div class="col-6 col-md-4 col-lg">
+                <form th:action="@{/patient/requests/quick}" method="post" class="m-0">
+                    <input type="hidden" name="category" value="PAIN"/>
+                    <button type="submit" class="cw-patient-action-btn">
+                        <i data-lucide="heart-crack" style="width:34px;height:34px;color:#8A5A00;"></i>
+                        <span>Pain / Discomfort</span>
+                    </button>
+                </form>
+            </div>
+            <div class="col-6 col-md-6 col-lg">
+                <form th:action="@{/patient/requests/quick}" method="post" class="m-0">
+                    <input type="hidden" name="category" value="WALKING_ASSISTANCE"/>
+                    <button type="submit" class="cw-patient-action-btn">
+                        <i data-lucide="footprints" style="width:34px;height:34px;color:var(--cw-forest);"></i>
+                        <span>Walking Help</span>
+                    </button>
+                </form>
+            </div>
+            <div class="col-12 col-md-6 col-lg">
+                <form th:action="@{/patient/requests/quick}" method="post" class="m-0">
+                    <input type="hidden" name="category" value="COMPANIONSHIP"/>
+                    <button type="submit" class="cw-patient-action-btn">
+                        <i data-lucide="message-circle-heart" style="width:34px;height:34px;color:var(--cw-forest);"></i>
+                        <span>Companionship</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Distinct Emergency Button -->
+        <form th:action="@{/patient/requests/quick}" method="post" class="m-0">
+            <input type="hidden" name="category" value="EMERGENCY"/>
+            <input type="hidden" name="details" value="Patient pressed Emergency Help button"/>
+            <button type="submit" class="cw-patient-emergency-btn">
+                <i data-lucide="siren" style="width:28px;height:28px;"></i>
+                <span>EMERGENCY HELP — ALERT ALL CAREGIVERS NOW</span>
+            </button>
+        </form>
+        <p class="small cw-muted text-center mt-2 mb-0">
+            CareWeave alerts your family caregivers immediately. For life-threatening emergencies, always call 112 / 911 directly.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Confirm Care Received -->
+        <div class="col-lg-6">
+            <div class="cw-card h-100 p-4">
+                <h2 class="cw-heading h4 mb-1">Confirm Care Received</h2>
+                <p class="cw-muted small mb-3">Tap "Yes, I Received This" after a caregiver helps you.</p>
+
+                <div th:if="${dashboard.awaitingPatientConfirmation.isEmpty()}" class="cw-card-soft p-3 text-center cw-muted">
+                    All completed care activities have been confirmed.
+                </div>
+
+                <div class="d-grid gap-3" th:if="${!dashboard.awaitingPatientConfirmation.isEmpty()}">
+                    <div th:each="t : ${dashboard.awaitingPatientConfirmation}" class="p-3 rounded-4 border" style="background:#FFFFFF;border-color:var(--cw-border) !important;">
+                        <div class="fw-bold fs-5 mb-1" th:text="${t.title}">Task</div>
+                        <div class="small cw-muted mb-2">
+                            Completed by <strong th:text="${t.completedBy != null ? t.completedBy.fullName : 'Caregiver'}">Name</strong>
+                        </div>
+                        <form th:action="@{/patient/tasks/{id}/confirm(id=${t.id})}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-cw-primary btn-lg w-100">
+                                <i data-lucide="check-circle-2" style="width:20px;height:20px;"></i>
+                                Yes, I Received This Care
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Medications & Today's Care -->
+        <div class="col-lg-6">
+            <div class="cw-card h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="cw-heading h4 mb-0">Today's Care &amp; Medications</h2>
+                    <a th:href="@{/patient/schedule}" class="btn btn-sm btn-cw-outline">Full Schedule</a>
+                </div>
+
+                <div th:if="${dashboard.todaySchedule.isEmpty()}" class="cw-card-soft p-3 cw-muted">
+                    No tasks scheduled for today.
+                </div>
+
+                <div class="d-grid gap-2" th:if="${!dashboard.todaySchedule.isEmpty()}">
+                    <div th:each="t : ${dashboard.todaySchedule}" class="p-3 rounded-3 cw-card-soft d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-bold" th:text="${t.scheduledTime + ' — ' + t.title}">Task</div>
+                            <div class="small cw-muted">
+                                Caregiver: <strong th:text="${t.assignedCaregiver != null ? t.assignedCaregiver.fullName : 'Family team'}">Owner</strong>
+                            </div>
+                        </div>
+                        <span th:replace="~{fragments/status-badges :: taskStatus(${t.status})}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Requests Sent by Patient -->
+    <div class="cw-card mt-4 p-4" th:if="${!dashboard.recentRequests.isEmpty()}">
+        <h3 class="h5 mb-3">Your Recent Help Requests</h3>
+        <div class="d-grid gap-2">
+            <div th:each="r : ${dashboard.recentRequests}" class="p-3 rounded-3 border d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:#FFFFFF;border-color:var(--cw-border) !important;">
+                <div>
+                    <strong class="fs-6" th:text="${r.category.displayName}">Water</strong>
+                    <span class="small cw-muted ms-2" th:text="${#temporals.format(r.createdAt, 'hh:mm a')}">Time</span>
+                    <div class="small cw-muted" th:if="${r.acceptedBy != null}">
+                        <strong th:text="${r.acceptedBy.fullName}">Name</strong> is helping you
+                    </div>
+                </div>
+                <span th:replace="~{fragments/status-badges :: requestStatus(${r.status})}"></span>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

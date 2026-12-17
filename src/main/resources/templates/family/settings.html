@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Workspace Settings')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell('Workspace Settings', ~{::section})}">
+<section>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="cw-card p-4">
+                <h2 class="h5 mb-1">Reminders &amp; Escalation Thresholds</h2>
+                <p class="small cw-muted mb-4">Configure how early reminders are sent and when unconfirmed critical care escalates.</p>
+
+                <form th:action="@{/family/settings}" th:object="${settingsDto}" method="post" class="d-grid gap-3">
+                    <div>
+                        <label class="form-label small fw-semibold">Family Workspace Name</label>
+                        <input type="text" th:field="*{familyName}" class="form-control" required/>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Care Summary</label>
+                        <textarea th:field="*{careSummary}" rows="2" class="form-control"></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Reminder Lead (mins)</label>
+                            <input type="number" th:field="*{reminderMinutesBefore}" class="form-control" min="5" max="120"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Overdue Grace (mins)</label>
+                            <input type="number" th:field="*{overdueGraceMinutes}" class="form-control" min="5" max="180"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Request Timeout (mins)</label>
+                            <input type="number" th:field="*{requestEscalationMinutes}" class="form-control" min="1" max="60"/>
+                        </div>
+                    </div>
+                    <div th:if="${activeMembership.memberRole.name() == 'FAMILY_ADMIN'}">
+                        <button type="submit" class="btn btn-cw-primary">Save Settings</button>
+                    </div>
+                    <div th:if="${activeMembership.memberRole.name() != 'FAMILY_ADMIN'}" class="small cw-muted">
+                        Only a Family Admin can edit workspace settings.
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="cw-card p-4">
+                <h3 class="h5 mb-3">Your Family Workspaces</h3>
+                <div class="d-grid gap-2 mb-3">
+                    <div th:each="m : ${userWorkspaces}" class="p-3 rounded-3 cw-card-soft d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold small" th:text="${m.family.familyName}">Workspace</div>
+                            <small class="cw-muted" th:text="${m.memberRole.displayName}">Role</small>
+                        </div>
+                        <form th:if="${m.family.id != activeFamily.id}" th:action="@{/workspace/switch}" method="post" class="m-0">
+                            <input type="hidden" name="familyId" th:value="${m.family.id}"/>
+                            <button type="submit" class="btn btn-sm btn-cw-primary">Switch</button>
+                        </form>
+                        <span th:if="${m.family.id == activeFamily.id}" class="cw-badge cw-badge-success">Active</span>
+                    </div>
+                </div>
+                <a th:href="@{/workspace/setup}" class="btn btn-cw-outline btn-sm w-100">Create or Join Another Workspace</a>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

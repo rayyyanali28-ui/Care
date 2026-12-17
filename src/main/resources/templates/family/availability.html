@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Caregiver Availability')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell('Caregiver Availability', ~{::section})}">
+<section>
+
+    <div class="row g-4">
+        <div class="col-lg-5 d-grid gap-4 align-content-start">
+            <!-- Update My Status -->
+            <div class="cw-card">
+                <h2 class="h5 mb-1">My Live Availability</h2>
+                <p class="small cw-muted mb-3">Help your family route patient requests and tasks accurately.</p>
+                <form th:action="@{/family/availability/status}" th:object="${availabilityDto}" method="post" class="d-grid gap-3">
+                    <div>
+                        <label class="form-label small fw-semibold">Current Status</label>
+                        <select th:field="*{status}" class="form-select">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName + ' — ' + s.description}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Status Note</label>
+                        <input type="text" th:field="*{statusNote}" class="form-control" placeholder="e.g. Working from home until 5 PM"/>
+                    </div>
+                    <button type="submit" class="btn btn-cw-primary">Update My Status</button>
+                </form>
+            </div>
+
+            <!-- Add Recurring Availability Window -->
+            <div class="cw-card">
+                <h3 class="h5 mb-1">Add Recurring Weekly Window</h3>
+                <p class="small cw-muted mb-3">Set your typical weekly caregiving shifts or rest hours.</p>
+                <form th:action="@{/family/availability/slots}" th:object="${slotDto}" method="post" class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Day</label>
+                        <select th:field="*{dayOfWeek}" class="form-select">
+                            <option th:each="d : ${daysOfWeek}" th:value="${d}" th:text="${d}"></option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Window Status</label>
+                        <select th:field="*{slotStatus}" class="form-select">
+                            <option value="AVAILABLE">Available</option>
+                            <option value="BUSY">Busy</option>
+                            <option value="SLEEPING">Sleeping</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Start Time</label>
+                        <input type="time" th:field="*{startTime}" class="form-control" required/>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">End Time</label>
+                        <input type="time" th:field="*{endTime}" class="form-control" required/>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Label</label>
+                        <input type="text" th:field="*{label}" class="form-control" placeholder="e.g. Morning Medication Shift"/>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-cw-secondary w-100">Save Weekly Window</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7 d-grid gap-4 align-content-start">
+            <!-- Family Caregiver Board -->
+            <div class="cw-card">
+                <h3 class="h5 mb-3">Family Caregiver Availability</h3>
+                <div class="d-grid gap-2">
+                    <div th:each="av : ${familyAvailability}" class="p-3 rounded-3 border d-flex justify-content-between align-items-center flex-wrap gap-2"
+                         style="border-color: var(--cw-border) !important; background:#FFFFFF;">
+                        <div>
+                            <div class="fw-bold" th:text="${av.user.fullName}">Name</div>
+                            <div class="small cw-muted" th:text="${av.statusNote != null ? av.statusNote : av.status.description}">Note</div>
+                        </div>
+                        <span th:replace="~{fragments/status-badges :: availabilityBadge(${av.status})}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Windows -->
+            <div class="cw-card">
+                <h3 class="h5 mb-3">Recurring Weekly Windows</h3>
+                <div th:if="${familySlots.isEmpty()}" class="small cw-muted">No recurring windows configured yet.</div>
+                <div class="d-grid gap-2" th:if="${!familySlots.isEmpty()}">
+                    <div th:each="slot : ${familySlots}" class="p-3 rounded-3 cw-card-soft d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <div class="fw-semibold small">
+                                <span th:text="${slot.user.fullName}">User</span> &bull;
+                                <span th:text="${slot.dayOfWeek}">MONDAY</span>
+                                (<span th:text="${slot.startTime}">08:00</span> - <span th:text="${slot.endTime}">12:00</span>)
+                            </div>
+                            <div class="small cw-muted" th:text="${slot.label + ' • ' + slot.slotStatus.displayName}">Label</div>
+                        </div>
+                        <form th:if="${slot.user.id == currentUser.id}" th:action="@{/family/availability/slots/{id}/delete(id=${slot.id})}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-sm btn-cw-outline">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Notifications')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell('Notifications Center', ~{::section})}">
+<section>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="cw-heading h3 mb-1">Notifications</h2>
+            <p class="cw-muted small mb-0">Persistent care alerts, reminders, and real-time family updates.</p>
+        </div>
+        <form th:action="@{/family/notifications/read-all}" method="post" class="m-0">
+            <button type="submit" class="btn btn-cw-outline btn-sm">Mark All as Read</button>
+        </form>
+    </div>
+
+    <div class="cw-card" th:if="${notifications.isEmpty()}">
+        <p class="cw-muted text-center py-4 mb-0">No notifications yet.</p>
+    </div>
+
+    <div class="d-grid gap-2" th:if="${!notifications.isEmpty()}">
+        <div th:each="n : ${notifications}" class="cw-card py-3"
+             th:style="${!n.read ? 'border-left: 4px solid var(--cw-forest); background: #FFFFFF;' : 'opacity: 0.85;'}">
+            <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="cw-badge"
+                              th:classappend="${n.severity.name() == 'CRITICAL' ? 'cw-badge-critical' :
+                                               (n.severity.name() == 'WARNING' ? 'cw-badge-warning' :
+                                               (n.severity.name() == 'SUCCESS' ? 'cw-badge-success' : 'cw-badge-neutral'))}"
+                              th:text="${n.type.displayName}">Type</span>
+                        <strong th:text="${n.title}">Title</strong>
+                        <span th:if="${!n.read}" class="cw-badge cw-badge-success">New</span>
+                    </div>
+                    <p class="small cw-muted mb-1" th:text="${n.message}">Message</p>
+                    <small class="cw-muted" th:text="${#temporals.format(n.createdAt, 'MMM dd, yyyy hh:mm a')}">Time</small>
+                </div>
+                <form th:if="${!n.read}" th:action="@{/family/notifications/{id}/read(id=${n.id})}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-sm btn-cw-outline">Mark Read</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

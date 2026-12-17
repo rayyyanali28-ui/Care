@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<span th:fragment="taskStatus(status)" class="cw-badge"
+      th:classappend="${status.name() == 'COMPLETED' ? 'cw-badge-success' :
+                       (status.name() == 'OVERDUE' || status.name() == 'ESCALATED' ? 'cw-badge-critical' :
+                       (status.name() == 'UNCLAIMED' ? 'cw-badge-warning' : 'cw-badge-neutral'))}"
+      th:text="${status.displayName}">Status</span>
+
+<span th:fragment="taskPriority(priority)" class="cw-badge"
+      th:classappend="${priority.name() == 'CRITICAL' ? 'cw-badge-critical' :
+                       (priority.name() == 'HIGH' ? 'cw-badge-warning' : 'cw-badge-neutral')}"
+      th:text="${priority.displayName}">Priority</span>
+
+<span th:fragment="availabilityBadge(status)" class="cw-badge"
+      th:classappend="${status.name() == 'AVAILABLE' ? 'cw-badge-success' :
+                       (status.name() == 'BUSY' ? 'cw-badge-warning' : 'cw-badge-neutral')}">
+    <span class="cw-dot"
+          th:classappend="${status.name() == 'AVAILABLE' ? 'cw-dot-available' :
+                           (status.name() == 'BUSY' ? 'cw-dot-busy' :
+                           (status.name() == 'SLEEPING' ? 'cw-dot-sleeping' : 'cw-dot-offline'))}"></span>
+    <span th:text="${status.displayName}">Available</span>
+</span>
+
+<span th:fragment="requestStatus(status)" class="cw-badge"
+      th:classappend="${status.name() == 'RESOLVED' ? 'cw-badge-success' :
+                       (status.name() == 'ESCALATED' ? 'cw-badge-critical' :
+                       (status.name() == 'AWAITING_ASSISTANCE' ? 'cw-badge-warning' : 'cw-badge-neutral'))}"
+      th:text="${status.displayName}">Status</span>
+
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Task Details')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell('Care Task Details', ~{::section})}">
+<section>
+
+    <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <a th:href="@{/family/tasks}" class="small text-decoration-none cw-muted">&larr; Back to Care Tasks</a>
+        <div class="d-flex gap-2" th:if="${!task.status.terminal}">
+            <a th:href="@{/family/tasks/{id}/edit(id=${task.id})}" class="btn btn-sm btn-cw-outline">Edit Task</a>
+            <form th:action="@{/family/tasks/{id}/cancel(id=${task.id})}" method="post" class="m-0">
+                <button type="submit" class="btn btn-sm btn-cw-danger">Cancel Task</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7 d-grid gap-4 align-content-start">
+            <div class="cw-card">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span th:replace="~{fragments/status-badges :: taskStatus(${task.status})}"></span>
+                    <span th:replace="~{fragments/status-badges :: taskPriority(${task.priority})}"></span>
+                    <span th:if="${task.criticalTask}" class="cw-badge cw-badge-critical">Critical Confirmation Required</span>
+                </div>
+                <h2 class="cw-heading h3 mb-2" th:text="${task.title}">Title</h2>
+                <p class="cw-muted mb-3" th:text="${task.description != null ? task.description : 'No additional notes provided.'}"></p>
+
+                <div class="row g-3 small">
+                    <div class="col-sm-6">
+                        <div class="cw-card-soft">
+                            <div class="cw-muted">Category</div>
+                            <strong th:text="${task.category.displayName}">Medication</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="cw-card-soft">
+                            <div class="cw-muted">Scheduled For</div>
+                            <strong th:text="${task.scheduledDate + ' at ' + task.scheduledTime}">Date &amp; Time</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="cw-card-soft">
+                            <div class="cw-muted">Responsible Caregiver</div>
+                            <strong th:text="${task.assignedCaregiver != null ? task.assignedCaregiver.fullName : 'Unclaimed'}">Caregiver</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="cw-card-soft">
+                            <div class="cw-muted">Dual Confirmation</div>
+                            <div>
+                                Caregiver: <strong th:text="${task.caregiverConfirmed ? 'Confirmed' : 'Pending'}">Pending</strong><br/>
+                                Patient: <strong th:text="${task.patientConfirmed ? 'Confirmed' : 'Pending'}">Pending</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 p-3 rounded-3" style="background:#FAF7F0;border:1px solid var(--cw-border);" th:if="${task.status.name() == 'COMPLETED'}">
+                    <div class="fw-semibold small">Completion Summary</div>
+                    <div class="small cw-muted" th:text="${task.completionNotes}">Notes</div>
+                    <small class="cw-muted" th:if="${task.completedBy != null}">
+                        Completed by <strong th:text="${task.completedBy.fullName}">Name</strong>
+                        at <span th:text="${#temporals.format(task.completedAt, 'MMM dd, yyyy hh:mm a')}">Time</span>
+                    </small>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="cw-card" th:if="${!task.status.terminal}">
+                <h3 class="h5 mb-3">Confirm Completion or Reassign</h3>
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                    <form th:if="${task.assignedCaregiver == null}" th:action="@{/family/tasks/{id}/claim(id=${task.id})}" method="post" class="m-0">
+                        <input type="hidden" name="redirect" th:value="'/family/tasks/' + ${task.id}"/>
+                        <button type="submit" class="btn btn-cw-secondary">Claim This Task</button>
+                    </form>
+                    <form th:if="${task.status.name() != 'IN_PROGRESS'}" th:action="@{/family/tasks/{id}/start(id=${task.id})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-cw-outline">Mark In Progress</button>
+                    </form>
+                </div>
+
+                <form th:action="@{/family/tasks/{id}/complete(id=${task.id})}" th:object="${completeDto}" method="post" class="border-top pt-3 mb-4" style="border-color:var(--cw-border) !important;">
+                    <input type="hidden" name="redirect" th:value="'/family/tasks/' + ${task.id}"/>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Completion Notes</label>
+                        <textarea th:field="*{completionNotes}" rows="2" class="form-control" placeholder="e.g. Medication taken with water; vitals normal."></textarea>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" th:field="*{confirmCompleted}" id="activeConfirm" required/>
+                        <label class="form-check-label small fw-semibold" for="activeConfirm">
+                            I actively confirm this care activity has been completed
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-cw-primary">Confirm &amp; Complete Task</button>
+                </form>
+
+                <form th:action="@{/family/tasks/{id}/reassign(id=${task.id})}" method="post" class="border-top pt-3" style="border-color:var(--cw-border) !important;">
+                    <label class="form-label small fw-semibold">Reassign to Another Caregiver</label>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <select name="caregiverId" class="form-select flex-grow-1" style="max-width:340px;">
+                            <option th:each="av : ${familyAvailability}" th:value="${av.user.id}"
+                                    th:text="${av.user.fullName + ' (' + av.status.displayName + ')'}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-cw-secondary">Reassign</button>
+                    </div>
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="confirmUnavailable" value="true" id="reassignAnyway"/>
+                        <label class="form-check-label small cw-muted" for="reassignAnyway">Allow assignment even if caregiver is marked Busy/Sleeping</label>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Audit History Timeline -->
+        <div class="col-lg-5">
+            <div class="cw-card">
+                <h3 class="h5 mb-3">Task Accountability History</h3>
+                <div class="cw-timeline">
+                    <div class="cw-timeline-item" th:each="h : ${history}">
+                        <div class="d-flex justify-content-between small">
+                            <strong th:text="${h.action}">ACTION</strong>
+                            <span class="cw-muted" th:text="${#temporals.format(h.createdAt, 'MMM dd, hh:mm a')}">Time</span>
+                        </div>
+                        <div class="small cw-muted" th:text="${h.notes}">Notes</div>
+                        <small class="cw-muted" th:if="${h.actor != null}">By <span th:text="${h.actor.fullName}">Actor</span></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

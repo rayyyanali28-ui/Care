@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Care Tasks')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell('Care Task Management', ~{::section})}">
+<section>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="cw-heading h3 mb-1">Care Tasks</h2>
+            <p class="cw-muted small mb-0">Filter, claim, assign, and confirm every care activity.</p>
+        </div>
+        <a th:href="@{/family/tasks/create}" class="btn btn-cw-primary">
+            <i data-lucide="plus" style="width:17px;height:17px;"></i> Create Care Task
+        </a>
+    </div>
+
+    <!-- Suggested Available Caregivers -->
+    <div class="cw-card-soft mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2"
+         th:if="${!availableCaregivers.isEmpty()}">
+        <div class="small">
+            <strong>Currently Available for Unclaimed Tasks:</strong>
+            <span th:each="av, iter : ${availableCaregivers}">
+                <span th:text="${av.user.fullName}">Name</span><span th:if="${!iter.last}">, </span>
+            </span>
+        </div>
+        <a th:href="@{/family/availability}" class="small fw-semibold text-decoration-none" style="color:var(--cw-forest);">View Availability</a>
+    </div>
+
+    <!-- Filter Bar -->
+    <form th:action="@{/family/tasks}" method="get" class="cw-card mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    <option th:each="c : ${categories}" th:value="${c}" th:text="${c.displayName}"
+                            th:selected="${selectedCategory == c}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}"
+                            th:selected="${selectedStatus == s}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Scheduled Date</label>
+                <input type="date" name="date" class="form-control" th:value="${selectedDate}"/>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-cw-primary flex-grow-1">Apply Filters</button>
+                <a th:href="@{/family/tasks}" class="btn btn-cw-outline">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Tasks Table / Cards -->
+    <div class="cw-card p-0 overflow-hidden">
+        <div th:if="${tasks.isEmpty()}" class="p-5 text-center">
+            <p class="cw-muted mb-3">No care tasks matched your filters.</p>
+            <a th:href="@{/family/tasks/create}" class="btn btn-cw-primary">Create New Task</a>
+        </div>
+        <div th:if="${!tasks.isEmpty()}" class="table-responsive">
+            <table class="table cw-table mb-0">
+                <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Task &amp; Category</th>
+                    <th>Priority</th>
+                    <th>Assigned To</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="task : ${tasks}">
+                    <td class="text-nowrap">
+                        <div class="fw-semibold" th:text="${task.scheduledTime}">09:00</div>
+                        <small class="cw-muted" th:text="${task.scheduledDate}">Date</small>
+                    </td>
+                    <td>
+                        <a th:href="@{/family/tasks/{id}(id=${task.id})}" class="fw-semibold text-decoration-none" style="color:var(--cw-deep-forest);" th:text="${task.title}">Title</a>
+                        <div class="small cw-muted" th:text="${task.category.displayName}">Category</div>
+                    </td>
+                    <td>
+                        <span th:replace="~{fragments/status-badges :: taskPriority(${task.priority})}"></span>
+                    </td>
+                    <td>
+                        <span th:if="${task.assignedCaregiver != null}" class="fw-medium" th:text="${task.assignedCaregiver.fullName}">Name</span>
+                        <span th:if="${task.assignedCaregiver == null}" class="cw-badge cw-badge-warning">Unclaimed</span>
+                    </td>
+                    <td>
+                        <span th:replace="~{fragments/status-badges :: taskStatus(${task.status})}"></span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                            <form th:if="${task.assignedCaregiver == null && !task.status.terminal}"
+                                  th:action="@{/family/tasks/{id}/claim(id=${task.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-cw-secondary">Claim</button>
+                            </form>
+                            <form th:if="${!task.status.terminal}"
+                                  th:action="@{/family/tasks/{id}/complete(id=${task.id})}" method="post" class="m-0">
+                                <input type="hidden" name="confirmCompleted" value="true"/>
+                                <button type="submit" class="btn btn-sm btn-cw-primary">Complete</button>
+                            </form>
+                            <a th:href="@{/family/tasks/{id}(id=${task.id})}" class="btn btn-sm btn-cw-outline">View</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

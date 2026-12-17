@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Family Members')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell('Family Workspace Members', ~{::section})}">
+<section>
+
+    <div class="row g-4">
+        <div class="col-lg-5 d-grid gap-4 align-content-start">
+            <!-- Workspace Invitation Code Card -->
+            <div class="cw-card">
+                <h2 class="h5 mb-1">Workspace Invitation Code</h2>
+                <p class="small cw-muted mb-3">Share this code with relatives or the patient so they can join this isolated workspace.</p>
+                <div class="cw-card-soft d-flex justify-content-between align-items-center mb-3">
+                    <code class="fs-5 fw-bold" style="color:var(--cw-deep-forest);" th:text="${activeFamily.inviteCode}">CW-CARE-2026</code>
+                    <button type="button" class="btn btn-sm btn-cw-outline" th:attr="data-copy-text=${activeFamily.inviteCode}">Copy Code</button>
+                </div>
+                <form th:if="${activeMembership.memberRole.name() == 'FAMILY_ADMIN'}"
+                      th:action="@{/family/members/regenerate-code}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-sm btn-cw-secondary">Generate New Invite Code</button>
+                </form>
+            </div>
+
+            <!-- Email Invite Form (Admin Only) -->
+            <div class="cw-card" th:if="${activeMembership.memberRole.name() == 'FAMILY_ADMIN'}">
+                <h3 class="h5 mb-1">Invite via Email</h3>
+                <p class="small cw-muted mb-3">
+                    <span th:if="${emailConfigured}">SMTP mail is configured — invitations will be emailed automatically.</span>
+                    <span th:if="${!emailConfigured}">SMTP mail is not configured — invitations are logged and can be shared using the invite code above.</span>
+                </p>
+                <form th:action="@{/family/members/invite}" th:object="${inviteMemberRequest}" method="post" class="d-grid gap-3">
+                    <div>
+                        <label class="form-label small fw-semibold">Recipient Email</label>
+                        <input type="email" th:field="*{invitedEmail}" class="form-control" placeholder="relative@example.com" required/>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('invitedEmail')}" th:errors="*{invitedEmail}"></div>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Workspace Role</label>
+                        <select th:field="*{invitedRole}" class="form-select">
+                            <option th:each="r : ${inviteRoles}" th:value="${r}" th:text="${r.displayName}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Relationship Label</label>
+                        <input type="text" th:field="*{relationshipLabel}" class="form-control" placeholder="e.g. Sister, Uncle"/>
+                    </div>
+                    <button type="submit" class="btn btn-cw-primary">Send / Record Invitation</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7 d-grid gap-4 align-content-start">
+            <div class="cw-card">
+                <h3 class="h5 mb-3">Workspace Members</h3>
+                <div class="d-grid gap-2">
+                    <div th:each="m : ${members}" class="p-3 rounded-3 border d-flex flex-wrap justify-content-between align-items-center gap-2"
+                         style="border-color: var(--cw-border) !important; background: #FFFFFF;">
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <strong th:text="${m.user.fullName}">Name</strong>
+                                <span class="cw-badge cw-badge-success" th:text="${m.memberRole.displayName}">Role</span>
+                                <span th:if="${m.primaryContact}" class="cw-badge cw-badge-warning">Primary Contact</span>
+                                <span th:if="${!m.active}" class="cw-badge cw-badge-critical">Deactivated</span>
+                            </div>
+                            <div class="small cw-muted">
+                                <span th:text="${m.user.email}">email</span>
+                                <span th:if="${m.relationshipLabel != null}" th:text="' • ' + ${m.relationshipLabel}"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-1" th:if="${activeMembership.memberRole.name() == 'FAMILY_ADMIN' && m.user.id != currentUser.id}">
+                            <form th:action="@{/family/members/{id}/toggle-primary(id=${m.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-cw-outline">Toggle Primary</button>
+                            </form>
+                            <form th:if="${m.active}" th:action="@{/family/members/{id}/deactivate(id=${m.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-cw-danger">Deactivate</button>
+                            </form>
+                            <form th:if="${!m.active}" th:action="@{/family/members/{id}/reactivate(id=${m.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-cw-secondary">Reactivate</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cw-card" th:if="${!invitations.isEmpty()}">
+                <h3 class="h6 mb-3">Sent Invitations</h3>
+                <div class="d-grid gap-2 small">
+                    <div th:each="inv : ${invitations}" class="d-flex justify-content-between align-items-center py-1 border-bottom" style="border-color:#EFE8DA !important;">
+                        <div>
+                            <strong th:text="${inv.invitedEmail}">email</strong>
+                            <span class="cw-muted ms-1" th:text="'(' + ${inv.invitedRole.displayName} + ')'"></span>
+                        </div>
+                        <span class="cw-badge cw-badge-neutral" th:text="${inv.status}">PENDING</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

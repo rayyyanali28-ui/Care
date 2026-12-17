@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Patient Profile')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell('Patient Care Profile', ~{::section})}">
+<section>
+
+    <div class="cw-card p-4 mx-auto" style="max-width: 920px;">
+        <h2 class="cw-heading h4 mb-1">Patient Recovery Profile &amp; Discharge Instructions</h2>
+        <p class="small cw-muted mb-4">Shared across all authorized family caregivers in this workspace.</p>
+
+        <form th:action="@{/family/patient}" th:object="${patientProfileDto}" method="post" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Patient Full Name</label>
+                <input type="text" th:field="*{fullName}" class="form-control" required/>
+                <div class="text-danger small" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Age</label>
+                <input type="number" th:field="*{age}" class="form-control"/>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Gender</label>
+                <input type="text" th:field="*{gender}" class="form-control" placeholder="Male/Female"/>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Blood Group</label>
+                <input type="text" th:field="*{bloodGroup}" class="form-control" placeholder="O+"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Hospital Discharge Date</label>
+                <input type="date" th:field="*{dischargeDate}" class="form-control"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Discharging Hospital</label>
+                <input type="text" th:field="*{hospitalName}" class="form-control"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Primary Condition</label>
+                <input type="text" th:field="*{primaryCondition}" class="form-control"/>
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Care &amp; Discharge Instructions</label>
+                <textarea th:field="*{careInstructions}" rows="3" class="form-control"></textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Known Allergies</label>
+                <textarea th:field="*{allergies}" rows="2" class="form-control"></textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Mobility &amp; Assistance Notes</label>
+                <textarea th:field="*{mobilityNotes}" rows="2" class="form-control"></textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Primary Doctor Name</label>
+                <input type="text" th:field="*{doctorName}" class="form-control"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Doctor Contact Phone</label>
+                <input type="text" th:field="*{doctorPhone}" class="form-control"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Emergency Family Contact</label>
+                <input type="text" th:field="*{emergencyContactName}" class="form-control"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Emergency Contact Phone</label>
+                <input type="text" th:field="*{emergencyContactPhone}" class="form-control"/>
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Linked Patient User Account (Optional)</label>
+                <select th:field="*{linkedUserId}" class="form-select">
+                    <option value="">Not linked yet</option>
+                    <option th:each="m : ${familyMembers}" th:if="${m.active}" th:value="${m.user.id}"
+                            th:text="${m.user.fullName + ' (' + m.memberRole.displayName + ')'}"></option>
+                </select>
+            </div>
+            <div class="col-12 pt-2">
+                <button type="submit" class="btn btn-cw-primary px-4">Save Patient Profile</button>
+            </div>
+        </form>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

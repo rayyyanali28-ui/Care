@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Family Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell('Family Care Dashboard', ~{::section})}">
+<section data-cw-live-refresh="true">
+
+    <!-- Personalized Greeting & Quick Action Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="cw-heading h3 mb-1" th:text="${greeting}">Good morning</h2>
+            <p class="cw-muted mb-0" th:if="${dashboard.patient != null}">
+                Coordinating care for <strong th:text="${dashboard.patient.fullName}">Patient</strong>
+                <span th:if="${dashboard.patient.primaryCondition != null}"> &bull; <span th:text="${dashboard.patient.primaryCondition}"></span></span>
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a th:href="@{/family/tasks/create}" class="btn btn-cw-primary">
+                <i data-lucide="plus" style="width:17px;height:17px;"></i> Add Care Task
+            </a>
+            <a th:href="@{/family/journal}" class="btn btn-cw-outline">
+                <i data-lucide="notebook-pen" style="width:17px;height:17px;"></i> Log Care Note
+            </a>
+        </div>
+    </div>
+
+    <!-- Visible Overdue / Escalation Warning Banner (Neutral Human Follow-up Language) -->
+    <div th:if="${!dashboard.overdueAndEscalatedTasks.isEmpty()}" class="cw-card mb-4"
+         style="background-color: var(--cw-critical-bg); border-color: var(--cw-critical-border);">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
+            <div class="d-flex align-items-center gap-2">
+                <i data-lucide="alert-octagon" style="color: var(--cw-critical-text);"></i>
+                <h3 class="h6 mb-0 fw-bold" style="color: var(--cw-critical-text);">
+                    Care confirmation overdue — human follow-up needed
+                </h3>
+            </div>
+            <span class="cw-badge cw-badge-critical" th:text="${dashboard.overdueAndEscalatedTasks.size() + ' task(s) need attention'}">Alert</span>
+        </div>
+        <div class="d-grid gap-2">
+            <div th:each="et : ${dashboard.overdueAndEscalatedTasks}"
+                 class="p-2 px-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2"
+                 style="background: rgba(255,253,248,0.85); border: 1px solid var(--cw-critical-border);">
+                <div>
+                    <strong th:text="${et.title}">Task</strong>
+                    <span class="small cw-muted ms-2">Scheduled <span th:text="${et.scheduledTime}">10:30</span></span>
+                    <span class="small ms-2" th:text="${et.assignedCaregiver != null ? 'Assigned: ' + et.assignedCaregiver.fullName : 'Unclaimed'}"></span>
+                </div>
+                <div class="d-flex gap-2">
+                    <form th:action="@{/family/tasks/{id}/claim(id=${et.id})}" method="post" class="m-0">
+                        <input type="hidden" name="redirect" value="/family/dashboard"/>
+                        <button type="submit" class="btn btn-sm btn-cw-secondary">Claim Task</button>
+                    </form>
+                    <a th:href="@{/family/tasks/{id}(id=${et.id})}" class="btn btn-sm btn-cw-primary">Follow Up / Complete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="cw-card h-100">
+                <div class="small cw-muted fw-medium mb-1">Today's Tasks</div>
+                <div class="cw-stat-value" th:text="${dashboard.totalToday}">0</div>
+                <div class="small cw-muted mt-1"><span th:text="${dashboard.completedToday}">0</span> completed today</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="cw-card h-100">
+                <div class="small cw-muted fw-medium mb-1">Care Progress</div>
+                <div class="cw-stat-value"><span th:text="${dashboard.progressPercent}">0</span>%</div>
+                <div class="cw-progress mt-2">
+                    <div class="cw-progress-bar h-100" th:style="'width:' + ${dashboard.progressPercent} + '%'"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="cw-card h-100">
+                <div class="small cw-muted fw-medium mb-1">Unclaimed Tasks</div>
+                <div class="cw-stat-value" th:text="${dashboard.unclaimedCount}">0</div>
+                <div class="small cw-muted mt-1">Waiting for caregiver claim</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="cw-card h-100">
+                <div class="small cw-muted fw-medium mb-1">Pending / Overdue</div>
+                <div class="cw-stat-value">
+                    <span th:text="${dashboard.pendingToday}">0</span>
+                    <span class="fs-6 fw-semibold" style="color:var(--cw-critical-text);" th:if="${dashboard.overdueCount > 0}"
+                          th:text="'(' + ${dashboard.overdueCount} + ' overdue)'"></span>
+                </div>
+                <div class="small cw-muted mt-1" th:text="${dashboard.availableCaregivers.size() + ' caregiver(s) available'}">0 available</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Left Column -->
+        <div class="col-lg-8 d-grid gap-4 align-content-start">
+
+            <!-- Active Patient Help Requests -->
+            <div class="cw-card" th:if="${!dashboard.activeRequests.isEmpty()}">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h5 mb-0">Active Patient Help Requests</h3>
+                    <a th:href="@{/family/requests}" class="small fw-semibold text-decoration-none" style="color:var(--cw-forest);">View All</a>
+                </div>
+                <div class="d-grid gap-2">
+                    <div th:each="req : ${dashboard.activeRequests}"
+                         class="p-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+                         th:style="${req.priority.name() == 'EMERGENCY' ? 'background:var(--cw-critical-bg);border:1px solid var(--cw-critical-border);' : 'background:var(--cw-soft-olive);border:1px solid #D3DFCE;'}">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span th:replace="~{fragments/status-badges :: requestStatus(${req.status})}"></span>
+                                <strong th:text="${req.category.displayName}">Water</strong>
+                                <span class="small cw-muted" th:text="${#temporals.format(req.createdAt, 'hh:mm a')}">Time</span>
+                            </div>
+                            <div class="small cw-muted" th:text="${req.details}">Details</div>
+                            <div class="small mt-1" th:if="${req.routedCaregiver != null}">
+                                Routed to: <strong th:text="${req.routedCaregiver.fullName}">Caregiver</strong>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <form th:if="${req.status.name() != 'ACCEPTED'}" th:action="@{/family/requests/{id}/accept(id=${req.id})}" method="post" class="m-0">
+                                <input type="hidden" name="redirect" value="/family/dashboard"/>
+                                <button type="submit" class="btn btn-sm btn-cw-secondary">Accept</button>
+                            </form>
+                            <form th:action="@{/family/requests/{id}/resolve(id=${req.id})}" method="post" class="m-0">
+                                <input type="hidden" name="redirect" value="/family/dashboard"/>
+                                <button type="submit" class="btn btn-sm btn-cw-primary">Resolve</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Care Tasks -->
+            <div class="cw-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h3 class="h5 mb-0">Today's Care Schedule</h3>
+                        <small class="cw-muted">Clear ownership &amp; completion tracking</small>
+                    </div>
+                    <a th:href="@{/family/tasks}" class="btn btn-sm btn-cw-outline">Manage All Tasks</a>
+                </div>
+
+                <div th:if="${dashboard.todayTasks.isEmpty()}" class="cw-card-soft text-center py-4">
+                    <p class="cw-muted mb-2">No care tasks scheduled for today yet.</p>
+                    <a th:href="@{/family/tasks/create}" class="btn btn-sm btn-cw-primary">Schedule First Task</a>
+                </div>
+
+                <div th:if="${!dashboard.todayTasks.isEmpty()}" class="d-grid gap-2">
+                    <div th:each="task : ${dashboard.todayTasks}"
+                         class="p-3 rounded-4 border d-flex flex-wrap justify-content-between align-items-center gap-3"
+                         style="border-color: var(--cw-border) !important; background-color: #FFFFFF;">
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="fw-bold small" style="color:var(--cw-forest);" th:text="${task.scheduledTime}">09:00</span>
+                                <a th:href="@{/family/tasks/{id}(id=${task.id})}" class="fw-semibold text-decoration-none" style="color:var(--cw-deep-forest);" th:text="${task.title}">Task Title</a>
+                                <span th:if="${task.criticalTask}" class="cw-badge cw-badge-critical">Critical</span>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 small cw-muted">
+                                <span th:text="${task.category.displayName}">Category</span>
+                                <span>&bull;</span>
+                                <span th:if="${task.assignedCaregiver != null}">
+                                    Owner: <strong th:text="${task.assignedCaregiver.fullName}">Caregiver</strong>
+                                </span>
+                                <span th:if="${task.assignedCaregiver == null}" style="color:var(--cw-warning-text);font-weight:600;">
+                                    Unclaimed — needs owner
+                                </span>
+                                <span th:if="${task.patientConfirmed}" class="cw-badge cw-badge-success">Patient Confirmed</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span th:replace="~{fragments/status-badges :: taskStatus(${task.status})}">Status</span>
+                            <form th:if="${task.assignedCaregiver == null && !task.status.terminal}"
+                                  th:action="@{/family/tasks/{id}/claim(id=${task.id})}" method="post" class="m-0">
+                                <input type="hidden" name="redirect" value="/family/dashboard"/>
+                                <button type="submit" class="btn btn-sm btn-cw-secondary">Claim</button>
+                            </form>
+                            <form th:if="${!task.status.terminal}"
+                                  th:action="@{/family/tasks/{id}/complete(id=${task.id})}" method="post" class="m-0">
+                                <input type="hidden" name="redirect" value="/family/dashboard"/>
+                                <input type="hidden" name="confirmCompleted" value="true"/>
+                                <button type="submit" class="btn btn-sm btn-cw-primary">Complete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Care Journal -->
+            <div class="cw-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h5 mb-0">Recent Care Journal</h3>
+                    <a th:href="@{/family/journal}" class="small fw-semibold text-decoration-none" style="color:var(--cw-forest);">Open Timeline</a>
+                </div>
+                <div th:if="${dashboard.recentJournal.isEmpty()}" class="small cw-muted">No care journal entries yet.</div>
+                <div class="cw-timeline" th:if="${!dashboard.recentJournal.isEmpty()}">
+                    <div class="cw-timeline-item" th:each="entry : ${dashboard.recentJournal}">
+                        <div class="d-flex justify-content-between flex-wrap gap-1">
+                            <strong class="small" th:text="${entry.title}">Entry Title</strong>
+                            <small class="cw-muted" th:text="${#temporals.format(entry.createdAt, 'MMM dd, hh:mm a')}">Time</small>
+                        </div>
+                        <p class="small cw-muted mb-1" th:text="${entry.content}">Content</p>
+                        <small class="cw-muted">Logged by <strong th:text="${entry.author.fullName}">Author</strong></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Contextual Column -->
+        <div class="col-lg-4 d-grid gap-4 align-content-start">
+
+            <!-- Patient Overview Card -->
+            <div class="cw-card" th:if="${dashboard.patient != null}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h3 class="h6 mb-0">Patient Overview</h3>
+                    <a th:href="@{/family/patient}" class="small fw-semibold text-decoration-none" style="color:var(--cw-forest);">Edit</a>
+                </div>
+                <div class="fw-bold fs-5 mb-1" th:text="${dashboard.patient.fullName}">Patient</div>
+                <div class="small cw-muted mb-3">
+                    <span th:if="${dashboard.patient.age != null}" th:text="${dashboard.patient.age + ' yrs'}"></span>
+                    <span th:if="${dashboard.patient.bloodGroup != null}" th:text="' • Blood ' + ${dashboard.patient.bloodGroup}"></span>
+                    <span th:if="${dashboard.patient.dischargeDate != null}" th:text="' • Discharged ' + ${dashboard.patient.dischargeDate}"></span>
+                </div>
+                <div class="cw-card-soft small mb-2" th:if="${dashboard.patient.allergies != null && !dashboard.patient.allergies.isBlank()}">
+                    <strong>Allergies:</strong> <span th:text="${dashboard.patient.allergies}"></span>
+                </div>
+                <div class="small cw-muted" th:if="${dashboard.patient.mobilityNotes != null}" th:text="${dashboard.patient.mobilityNotes}"></div>
+            </div>
+
+            <!-- Caregiver Availability -->
+            <div class="cw-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h6 mb-0">Family Availability</h3>
+                    <a th:href="@{/family/availability}" class="small fw-semibold text-decoration-none" style="color:var(--cw-forest);">Manage</a>
+                </div>
+                <div class="d-grid gap-2 mb-3">
+                    <div th:each="av : ${dashboard.familyAvailability}" class="d-flex justify-content-between align-items-center py-1 border-bottom" style="border-color:#EFE8DA !important;">
+                        <div>
+                            <div class="fw-semibold small" th:text="${av.user.fullName}">Caregiver</div>
+                            <div class="cw-muted" style="font-size:0.75rem;" th:text="${av.statusNote}">Note</div>
+                        </div>
+                        <span th:replace="~{fragments/status-badges :: availabilityBadge(${av.status})}">Status</span>
+                    </div>
+                </div>
+                <form th:action="@{/family/availability/status}" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="redirect" value="/family/dashboard"/>
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="AVAILABLE">Available</option>
+                        <option value="BUSY">Busy</option>
+                        <option value="SLEEPING">Sleeping</option>
+                        <option value="OFFLINE">Offline</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-cw-primary text-nowrap">Set My Status</button>
+                </form>
+            </div>
+
+            <!-- Recent Notifications Panel -->
+            <div class="cw-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h6 mb-0">Notifications</h3>
+                    <a th:href="@{/family/notifications}" class="small fw-semibold text-decoration-none" style="color:var(--cw-forest);">See All</a>
+                </div>
+                <div th:if="${dashboard.recentNotifications.isEmpty()}" class="small cw-muted">You are all caught up.</div>
+                <div class="d-grid gap-2" th:if="${!dashboard.recentNotifications.isEmpty()}">
+                    <div th:each="n, iter : ${dashboard.recentNotifications}" th:if="${iter.index < 5}"
+                         class="p-2 rounded-3 small"
+                         th:style="${n.read ? 'background:#FAF7F0;' : 'background:var(--cw-soft-olive);'}">
+                        <div class="fw-semibold" th:text="${n.title}">Notification</div>
+                        <div class="cw-muted" style="font-size:0.78rem;" th:text="${n.message}">Message</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

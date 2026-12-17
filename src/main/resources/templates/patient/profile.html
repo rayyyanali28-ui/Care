@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My Care Profile')}"></head>
+<body>
+<div th:replace="~{fragments/patient-layout :: shell('My Care Profile', ~{::section})}">
+<section>
+
+    <div class="cw-card p-4 mb-4">
+        <h1 class="cw-heading h2 mb-2" th:text="${patient.fullName}">Patient</h1>
+        <p class="fs-5 cw-muted mb-3" th:text="${patient.primaryCondition}">Condition</p>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="cw-card-soft h-100">
+                    <div class="fw-bold mb-1">Care Instructions</div>
+                    <p class="mb-0" style="white-space: pre-line;" th:text="${patient.careInstructions}"></p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="cw-card-soft h-100">
+                    <div class="fw-bold mb-1">Hospital &amp; Doctor Info</div>
+                    <div>Hospital: <strong th:text="${patient.hospitalName}"></strong></div>
+                    <div>Doctor: <strong th:text="${patient.doctorName}"></strong> (<span th:text="${patient.doctorPhone}"></span>)</div>
+                    <div>Allergies: <strong th:text="${patient.allergies}"></strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cw-card p-4">
+        <h2 class="h4 mb-3">Your Family Care Team</h2>
+        <div class="row g-3">
+            <div class="col-md-4" th:each="c : ${caregivers}">
+                <div class="cw-card-soft h-100">
+                    <div class="fw-bold fs-5" th:text="${c.user.fullName}">Name</div>
+                    <div class="small cw-muted" th:text="${c.relationshipLabel}">Relationship</div>
+                    <div class="small mt-1" th:text="${c.user.phoneNumber}">Phone</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

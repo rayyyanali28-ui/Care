@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Unexpected Error')}"></head>
+<body>
+<nav th:replace="~{fragments/public-nav :: publicNav}"></nav>
+<section class="py-5">
+    <div class="container" style="max-width:560px;">
+        <div class="cw-card p-5 text-center">
+            <span class="cw-badge cw-badge-critical mb-3" th:text="${statusCode != null ? statusCode : 500}">500</span>
+            <h1 class="cw-heading h3 mb-2" th:text="${errorTitle != null ? errorTitle : 'Something Went Wrong'}">Error</h1>
+            <p class="cw-muted mb-4" th:text="${errorMessage != null ? errorMessage : 'Please try again or return to your dashboard.'}"></p>
+            <a th:href="@{/}" class="btn btn-cw-primary">Return Home</a>
+        </div>
+    </div>
+</section>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

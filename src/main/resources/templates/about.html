@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('About CareWeave')}"></head>
+<body>
+<nav th:replace="~{fragments/public-nav :: publicNav}"></nav>
+
+<section class="cw-section">
+    <div class="container" style="max-width: 960px;">
+        <span class="cw-badge cw-badge-success mb-2">About CareWeave</span>
+        <h1 class="cw-heading display-5 mb-3">Care is shared. Responsibility is clear.</h1>
+        <p class="lead cw-muted mb-5">
+            CareWeave bridges the gap between hospital discharge and comfortable home recovery by turning fragmented family check-ins into structured, calm coordination.
+        </p>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="cw-card h-100">
+                    <h3 class="h5">1. Who will take responsibility?</h3>
+                    <p class="cw-muted small mb-0">Every medication, meal, dressing change, and appointment shows clear ownership — Unclaimed, Assigned, In Progress, or Completed.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="cw-card h-100">
+                    <h3 class="h5">2. Is that person available?</h3>
+                    <p class="cw-muted small mb-0">Live caregiver availability (Available, Busy, Sleeping, Offline) prevents misrouted tasks and highlights who can step in right now.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="cw-card h-100">
+                    <h3 class="h5">3. Has it actually been completed?</h3>
+                    <p class="cw-muted small mb-0">Critical care requires explicit caregiver confirmation, supports separate patient confirmation, and logs every action for transparency.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cw-card p-4">
+            <h2 class="h4 mb-3">Important Care Scope Notice</h2>
+            <p class="cw-muted mb-3">
+                CareWeave is a family coordination platform. It does not diagnose medical conditions, make clinical decisions, or replace emergency medical services. In any life-threatening situation, always contact local emergency services immediately.
+            </p>
+            <a th:href="@{/register}" class="btn btn-cw-primary">Get Started with Your Family</a>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/public-nav :: publicFooter}"></footer>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>

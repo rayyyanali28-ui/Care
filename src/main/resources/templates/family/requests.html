@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Patient Requests')}"></head>
+<body>
+<div th:replace="~{fragments/family-layout :: shell('Patient Help Requests', ~{::section})}">
+<section data-cw-live-refresh="true">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="cw-heading h3 mb-1">Patient Requests</h2>
+            <p class="cw-muted small mb-0">Requests are automatically routed to an available caregiver and escalated if unaccepted.</p>
+        </div>
+    </div>
+
+    <div class="cw-card" th:if="${requests.isEmpty()}">
+        <p class="cw-muted mb-0 text-center py-4">No patient requests recorded yet.</p>
+    </div>
+
+    <div class="d-grid gap-3" th:if="${!requests.isEmpty()}">
+        <div th:each="req : ${requests}" class="cw-card"
+             th:style="${req.priority.name() == 'EMERGENCY' && req.status.name() != 'RESOLVED' ? 'border: 2px solid var(--cw-critical-border); background: var(--cw-critical-bg);' : ''}">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        <span th:replace="~{fragments/status-badges :: requestStatus(${req.status})}"></span>
+                        <span class="cw-badge"
+                              th:classappend="${req.priority.name() == 'EMERGENCY' ? 'cw-badge-critical' : (req.priority.name() == 'URGENT' ? 'cw-badge-warning' : 'cw-badge-neutral')}"
+                              th:text="${req.priority.displayName}">Priority</span>
+                        <h3 class="h5 mb-0" th:text="${req.category.displayName}">Water</h3>
+                    </div>
+                    <p class="mb-2" th:text="${req.details}">Details</p>
+                    <div class="small cw-muted">
+                        Requested at <strong th:text="${#temporals.format(req.createdAt, 'MMM dd, hh:mm a')}">Time</strong>
+                        <span th:if="${req.routedCaregiver != null}"> &bull; Routed to <strong th:text="${req.routedCaregiver.fullName}">Caregiver</strong></span>
+                        <span th:if="${req.acceptedBy != null}"> &bull; Accepted by <strong th:text="${req.acceptedBy.fullName}">Accepted</strong></span>
+                        <span th:if="${req.resolvedBy != null}"> &bull; Resolved by <strong th:text="${req.resolvedBy.fullName}">Resolved</strong></span>
+                    </div>
+                    <div class="small mt-1 fw-medium" th:if="${req.resolutionNotes != null}">
+                        Resolution note: <span th:text="${req.resolutionNotes}"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 align-items-center flex-wrap" th:if="${req.status.name() != 'RESOLVED'}">
+                    <form th:if="${req.status.name() != 'ACCEPTED'}" th:action="@{/family/requests/{id}/accept(id=${req.id})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-cw-secondary">Accept Request</button>
+                    </form>
+                    <form th:action="@{/family/requests/{id}/resolve(id=${req.id})}" method="post" class="d-flex gap-2 m-0">
+                        <input type="text" name="resolutionNotes" class="form-control form-control-sm" placeholder="Optional note" style="width:180px;"/>
+                        <button type="submit" class="btn btn-cw-primary">Mark Resolved</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</div>
+<th:block th:replace="~{fragments/head :: scripts}"></th:block>
+</body>
+</html>
